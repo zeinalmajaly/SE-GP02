@@ -37,11 +37,12 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 
 - **Main question:** Do we have a reviewed design of who uses the system, what the containers are, and what data is stored, before any code is written?
 - **Tools:** draw.io, PlantUML, the coding agent for drafting (prompts recorded).
-- **Deliverables:** `uml/c4_context.drawio`, `uml/c4_container.drawio`, `uml/use_case.puml`, `uml/sequence_diagram.puml`, `uml/activity_diagram.puml`, `uml/class_diagram.drawio`, `uml/erd.drawio`, `docs/use_cases.md`, `docs/architecture.md`, `prompts/v0.1.0-design-*.md`.
+- **Deliverables:** `uml/c4_context.drawio`, `uml/c4_container.drawio`, `uml/use_case.puml`, one draw.io sequence file per use case and activity in `uml/sequences/`, `uml/activity_diagram.puml`, `uml/class_diagram.drawio`, `uml/erd.drawio`, `docs/use_cases.md`, `docs/sequence_diagrams.md`, `docs/architecture.md`, `prompts/v0.1.0-design-*.md`.
 - **Acceptance criteria:**
   - Class diagram and ERD show **multiplicities** on every association, and the enumerations are defined.
   - Prediction stores the **overridden outcome** (FR-19), notes can be kept without overwriting (FR-23), and the model's confusion matrix has a field (FR-11).
   - Use case diagram includes the Data/ML Engineer (development-time) with the load-dataset and train-and-publish use cases, or `use_cases.md` states why not.
+  - `uml/sequences/` contains a separate draw.io sequence diagram for every use case and activity diagram; use-case and requirement links are recorded in `docs/sequence_diagrams.md`.
   - Sequence diagram saves the model version with each prediction (FR-16).
   - `traceability_matrix.md` links FR-01 to FR-30 to design elements.
   - Prompt records and AI log rows exist, with a reviewer other than the prompt author.

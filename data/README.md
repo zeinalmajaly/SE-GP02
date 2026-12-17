@@ -83,14 +83,7 @@ data/
   processed/             generated outputs, such as train and test splits (ignored by Git)
 ```
 
-Add to `.gitignore`:
-
-```text
-data/raw/
-data/processed/
-*.db
-*.sqlite
-```
+The repository's root `.gitignore` excludes local raw/processed data and SQLite database files. Keep these files local; commit neither the raw UCI file nor generated databases.
 
 ## 7. Creating the sample file
 
@@ -105,6 +98,8 @@ The loading script (planned for v0.1.0 at `src/scripts/load_dataset.py`, require
 3. normalize column names and map codes to readable labels;
 4. create a synthetic ID and name for each row;
 5. write the records to the application database.
+
+For the current backend schema, insert each record into `students` using `student_id`, `synthetic_name`, `course`, `outcome`, and `features_json`. Store the remaining source fields as a JSON object in `features_json`; keep the raw UCI file out of Git.
 
 Run instructions will be added here after v0.1.0.
 

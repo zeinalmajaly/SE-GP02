@@ -7,3 +7,9 @@ __pycache__/
 data/processed/*.db
 data/processed/*.sqlite
 data/processed/*.sqlite3
+
+# Dataset and generated processing files must stay out of Git
+data/raw/*
+!data/raw/.gitignore
+data/processed/*
+!data/processed/.gitignore

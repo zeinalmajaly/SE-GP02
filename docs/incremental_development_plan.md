@@ -12,7 +12,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 | `v0.x.y` (y > 0) | Patch: a bug fix that adds no feature. |
 | `v1.0.0` | Final integrated release. |
 
-**Git rule (every row):** work on `feature/...`, `docs/...`, or `test/...` branches, open a pull request, have another member review and merge it into `dev`, merge `dev` into `main`, and **tag the merged commit**. Never delete branches.
+**Git workflow:** Follow the instructor's and team's agreed workflow. Branches and pull requests are optional for this course group; commit and sync work using the group's chosen shared branch, arrange teammate review, and tag completed increments as required. Do not let branch workflow block the implementation.
 
 ## Plan table
 
@@ -53,6 +53,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 - **Main question:** Can an authorized user sign in and browse synthetic student records?
 - **Tools:** Coding agent, Python, SQLite, FastAPI, Streamlit, pytest.
 - **Deliverables:** database schema creation, `src/scripts/load_dataset.py`, authentication and role checks, student list, search, filter, profile, summary charts, `prompts/v0.1.0-*.md`.
+- **Current progress:** Member 1's SQLite schema, sign-in/sign-out API, role checks, and authenticated student-list/profile/outcome-summary endpoints are implemented and manually checked. The full increment remains in progress while dataset loading, dashboard integration, automated tests, and team review are completed.
 - **Acceptance criteria:**
   - The loading script reads the UCI CSV and creates one student record per row with a synthetic ID and name (FR-04). The raw dataset is not committed.
   - Sign-in, sign-out, and role-based access work, and passwords are stored hashed (FR-01 to FR-03, NFR-07).

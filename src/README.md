@@ -8,16 +8,15 @@ From the project folder in VS Code's terminal:
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again.
+These commands call the project's Python directly, so PowerShell script activation is not needed.
 
 ## 2. Create a demo user
 
 ```powershell
-py -m src.scripts.create_user --email advisor@example.test --name "Demo Advisor" --role Advisor
+.\.venv\Scripts\python.exe -m src.scripts.create_user --email advisor@example.test --name "Demo Advisor" --role Advisor
 ```
 
 The script asks for the password without displaying it. Repeat with `--role Administrator` to create the administrator account. The password is stored as a salted PBKDF2 hash, never as plain text.
@@ -25,10 +24,10 @@ The script asks for the password without displaying it. Repeat with `--role Admi
 ## 3. Start and view the API
 
 ```powershell
-py -m uvicorn src.api.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn src.api.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` for the interactive API page. Sign in at `POST /auth/login`, then use its bearer token for `/auth/me`, `/auth/logout`, and role-protected example endpoints. The app database is created at `data/processed/app.db`; it is a local file and should not be committed.
+Open `http://127.0.0.1:8000/docs` for the interactive API page. Sign in at `POST /auth/login`, then use its bearer token for `/auth/me`, `/auth/logout`, `/students`, and `/dashboard/outcomes`. The app database is created at `data/processed/app.db`; it is a local file and should not be committed.
 
 ## Database tables
 

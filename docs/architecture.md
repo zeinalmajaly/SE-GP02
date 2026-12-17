@@ -22,13 +22,13 @@ The UCI dataset is a model-development source, not an online dependency of the r
 | Component | Responsibility | Proposed technology |
 |---|---|---|
 | Web dashboard (frontend) | Presents student lists/details, estimates, explanations, cohort reports, model limitations, and the decision-support notice. Collects Advisor and Administrator actions. | Streamlit with Python |
-| Application API (backend) | Accepts dashboard requests, validates input, applies the prototype's role checks, coordinates database access and prediction requests, and returns results. | FastAPI with Python; HTTP/JSON |
+| Application API (backend) | Accepts dashboard requests, validates input, applies the prototype's role checks, coordinates database access and prediction requests, and returns results. | FastAPI with Python; HTTP/JSON (v0.1.0 backend implemented) |
 | Prediction service | Prepares validated model features, loads the selected evaluated model, predicts one of the three outcome classes, and returns explanation information. | Python and scikit-learn; joblib for model serialization |
-| Application database | Stores synthetic/demo records, demo user/role information, prediction history, follow-up actions, and audit events. | SQLite for a local demonstration; PostgreSQL could be considered if the deployment needs a shared hosted database. |
+| Application database | Stores synthetic/demo records, demo user/role information, login sessions, prediction history, follow-up actions, and audit events. | SQLite for the local demonstration (v0.1.0 backend implemented); PostgreSQL could be considered if the deployment needs a shared hosted database. |
 | Model artifact store | Holds the evaluated model file and metadata such as its version and evaluation summary. | Versioned joblib files in the project workspace or a release artifact. |
 | Model preparation | Downloads/reads the UCI *Predict Students' Dropout and Academic Success* dataset, prepares training data, trains and evaluates candidates, and publishes an approved artifact. | UCI dataset, Python, pandas, scikit-learn, and joblib |
 
-These are **proposed technologies**, not a record that the team has already implemented or finalized this stack. The team should confirm the choices before implementation. The current practical proposal is Streamlit, FastAPI, SQLite, scikit-learn, and joblib. If the course implementation uses a different technology, update this table and the diagrams together.
+The v0.1.0 backend currently uses Python, FastAPI, and SQLite. Streamlit, scikit-learn, and joblib remain proposed for later increments and should be confirmed by the team before those components are built. If the team changes a technology, update this table and the diagrams together.
 
 ## 4. Component details
 
@@ -48,6 +48,7 @@ The database stores application state, separate from the model-training dataset.
 
 - synthetic student profiles and their enrollment/academic input fields;
 - demo users and roles needed by the prototype;
+- hashed bearer-session tokens and their expiration times for sign-in/sign-out;
 - prediction results, including the class, explanation data, timestamp, and model version;
 - follow-up actions recorded by an Advisor, with notes and status changes kept as append-only history entries; and
 - audit events for relevant actions and report/export activity.

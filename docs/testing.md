@@ -1,7 +1,7 @@
 
 # v0.1.0 verification status
 
-## Member 1 backend manual checks
+## Backend manual checks
 
 Ahmed ran the API locally and checked these results in the FastAPI interactive page at `/docs`:
 

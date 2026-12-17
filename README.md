@@ -67,7 +67,7 @@ The project is planned in five increments: student-data dashboard, prediction se
 
 ### v0.1.0 backend preview
 
-Member 1's local backend setup, database schema, account creation, and API instructions are in [src/README.md](src/README.md). The backend provides authenticated sign-in/sign-out, student list/search/filter/profile, and outcome-summary endpoints. The dataset loader and dashboard are separate team tasks for this increment.
+The v0.1.0 backend setup, database schema, account creation, and API instructions are in [src/README.md](src/README.md). The backend provides authenticated sign-in/sign-out, student list/search/filter/profile, and outcome-summary endpoints. Dataset loading and the dashboard are also part of this increment.
 
 ## 6. Contributions
 
@@ -75,7 +75,7 @@ Member 1's local backend setup, database schema, account creation, and API instr
 |---|---|---|
 | Zein Al-Majali | Create Repository, README, requirements, project description, prompts folder and data folder and reviewing others' work| `30` |
 | Randa Altajee | use case description, use case diagram, sequence diagram and activity diagram | `13` |
-| Ahmed Sabri | Architecture, C4 diagrams, class diagram, ERD, and Member 1 backend/database work for v0.1.0 | `19` |
+| Ahmed Sabri | Architecture, C4 diagrams, class diagram, ERD, and v0.1.0 backend/database work | `19` |
 | Nicole Ansara | incremental develpoment plan and traceability matrix  | `6` |
 
 Commit count alone does not determine contribution quality. Members also review AI-generated output on a rotating basis; see [docs/ai_development_log.md](docs/ai_development_log.md).

@@ -1,4 +1,4 @@
-# v0.1.0 backend setup (Member 1)
+# v0.1.0 backend setup
 
 This part creates the SQLite users/students tables and a small FastAPI sign-in API. It uses only synthetic/demo accounts and records.
 

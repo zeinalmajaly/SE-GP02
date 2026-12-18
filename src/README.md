@@ -35,4 +35,20 @@ Open `http://127.0.0.1:8000/docs` for the interactive API page. Sign in at `POST
 - `students`: synthetic student ID/name, course, actual dataset outcome, and remaining source fields stored as JSON for the profile and loader to use.
 - `sessions`: only a hash of each temporary bearer token and its expiration time.
 
-The dataset loading script is a separate v0.1.0 task. It should insert synthetic identities and keep the raw UCI dataset out of Git.
+## Load student records
+
+Download UCI's `data.csv` from the link in [data/README.md](../data/README.md) and save it as `data/raw/data.csv`. Then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.scripts.load_dataset
+```
+
+The loader detects the delimiter, validates required columns and values, and rejects empty data, missing values, duplicate source rows, invalid types, or unknown outcomes. It inserts records in one transaction with deterministic IDs (`STU0001`, ...) and names (`Student 0001`, ...). Source predictors are stored in `features_json`, `Target` is stored as `outcome`, and reruns skip matching existing records or IDs. The summary reports source/import/skip counts, missing and duplicate counts, and target distribution.
+
+For the checked-in small CSV sample:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.scripts.load_dataset --input data/sample/sample_students.csv
+```
+
+The sample is intended for a quick local demo and has raw UCI feature columns; synthetic IDs and names are generated during import. Neither the downloaded source file nor the local SQLite database should be committed.

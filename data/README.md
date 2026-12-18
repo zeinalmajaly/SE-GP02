@@ -78,7 +78,7 @@ Before use, check that the file has 4,424 rows and the expected columns, and che
 data/
   README.md              this file
   sample/
-    sample_students.csv  50 to 100 rows with synthetic IDs and names (committed)
+    sample_students.csv  small CSV sample with the original feature columns (committed)
   raw/                   downloaded dataset (ignored by Git)
   processed/             generated outputs, such as train and test splits (ignored by Git)
 ```
@@ -87,21 +87,21 @@ The repository's root `.gitignore` excludes local raw/processed data and SQLite 
 
 ## 7. Creating the sample file
 
-`data/sample/sample_students.csv` is a small stratified sample, used by tests and for quick demos when the full file is not available. Generate it with the loading script (do not edit it by hand), include a header row, and keep synthetic identities only. Record the seed and the date you created it at the top of this section when you generate it.
+`data/sample/sample_students.csv` is a small CSV sample for a quick demo when the full file is not available. It retains the source feature columns; the import script generates synthetic IDs and names. The full raw dataset and the SQLite database remain local and ignored by Git.
 
 ## 8. Loading into the system
 
-The loading script (planned for v0.1.0 at `src/scripts/load_dataset.py`, requirement FR-04) will:
+The loader at `src/scripts/load_dataset.py` (requirement FR-04):
 
 1. read `data/raw/data.csv` (or the sample file);
-2. validate the columns and row count;
-3. normalize column names and map codes to readable labels;
+2. detect the delimiter and validate the expected columns, missing values, numeric feature types, duplicate records, and target values;
+3. retain source feature names and codes in JSON for the student profile;
 4. create a synthetic ID and name for each row;
 5. write the records to the application database.
 
 For the current backend schema, insert each record into `students` using `student_id`, `synthetic_name`, `course`, `outcome`, and `features_json`. Store the remaining source fields as a JSON object in `features_json`; keep the raw UCI file out of Git.
 
-Run instructions will be added here after v0.1.0.
+For the full dataset, save UCI's `data.csv` to `data/raw/data.csv` and run `python -m src.scripts.load_dataset` from the repository root. For the checked-in sample, run `python -m src.scripts.load_dataset --input data/sample/sample_students.csv`. See [src/README.md](../src/README.md) for environment setup. Imports are atomic and reruns skip IDs already imported.
 
 ## 9. Related documents
 

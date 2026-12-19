@@ -108,5 +108,5 @@ For the full dataset, save UCI's `data.csv` to `data/raw/data.csv` and run `pyth
 ## 9. Related documents
 
 - `docs/requirements.md`: FR-04, NFR-06, NFR-10, NFR-12
-- `docs/ml_documentation.md` (to be created in v0.2.0-design): preprocessing, split strategy, metrics, handling of sensitive attributes
+- `docs/ml_documentation.md`: preprocessing, prediction landmark, feature boundary, split strategy, metrics, versioned artifacts, and handling of sensitive attributes
 - `docs/architecture.md`: Data Loading Script and Model Training Pipeline containers

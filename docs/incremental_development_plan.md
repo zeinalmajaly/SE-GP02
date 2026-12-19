@@ -74,6 +74,8 @@ Versions follow `vMAJOR.MINOR.PATCH`.
   - Handling of sensitive attributes (gender, nationality, marital status, age at enrollment) is stated.
   - Diagrams show where the model is loaded and how failures are reported (NFR-04).
 
+- **Design status:** Drafted in `docs/ml_documentation.md`; component, prediction-request sequence, and ERD sources now describe the offline pipeline, first-semester feature boundary, artifact provenance, runtime adapter, and failure handling. This remains a design checkpoint pending team review. Training code and trained artifacts are not part of this stage.
+
 ### v0.2.0-model: Trained and evaluated model
 
 - **Main question:** Does a reproducible pipeline produce a model whose weaknesses we understand?

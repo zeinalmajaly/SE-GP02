@@ -81,7 +81,7 @@
             <mxPoint x="577" y="426" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label3" value="Train baseline and candidate models" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label3" value="Create fixed-seed stratified train/validation/test splits; fit baseline and candidate" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="615" y="402" width="185" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -121,7 +121,7 @@
             <mxPoint x="1470" y="674" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label7" value="Publish versioned model and metadata" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label7" value="Publish immutable model, feature schema, provenance, metrics, and checksum" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="844" y="650" width="360" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg8" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;" parent="1" edge="1">
@@ -142,7 +142,7 @@
         <mxCell id="label9" value="Report published model version" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="174" y="774" width="360" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="If evaluation fails or the candidate is not approved, the pipeline does not publish it." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
+        <mxCell id="note" value="Use seed 42 and keep the test partition untouched during selection. At the end-of-first-semester landmark, exclude second-semester fields, sensitive attributes, identifiers, and Target. If evaluation fails or the candidate is not approved, do not publish it." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
           <mxGeometry x="110" y="892" width="1380" height="64" as="geometry" />
         </mxCell>
       </root>

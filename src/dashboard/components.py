@@ -18,28 +18,42 @@ def apply_theme() -> None:
         .stApp { background: #ffffff; color: #182230; }
         [data-testid="stSidebar"] { background: #172c4a; border-right: 1px solid #233c5e; }
         [data-testid="stSidebar"] * { color: #f3f6fb !important; }
-        [data-testid="stSidebar"] [data-testid="stTextInput"] input { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; background: #222222 !important;}
+        [data-testid="stSidebar"] [data-testid="stTextInput"] input { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; background: #222222 !important; }
+        [data-testid="stSidebar"] [data-testid="stTextInput"] label,
+        [data-testid="stSidebar"] [data-testid="stTextInput"] label * { color: #f3f6fb !important; }
 
-        
-        [data-testid="stTextInput"] input, [data-testid="stSelectbox"] input[role="combobox"], [data-testid="stSelectbox"] [role="combobox"], .st-key-student_course_input input, .st-key-student_outcome_input input { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; opacity: 1 !important; }
+        /* Main form values use dark text on Streamlit's light input surfaces. */
+        [data-testid="stTextInput"] input,
+        [data-testid="stSelectbox"] input[role="combobox"],
+        [data-testid="stSelectbox"] [role="combobox"],
+        .st-key-student_course_input input,
+        .st-key-student_outcome_input input {
+            color: #182230 !important;
+            -webkit-text-fill-color: #182230 !important;
+            opacity: 1 !important;
+        }
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div > div > div:first-child {
+            color: #182230 !important;
+            -webkit-text-fill-color: #182230 !important;
+        }
+        [data-testid="stSelectbox"] [role="option"],
+        [data-testid="stSelectbox"] [role="listbox"] *,
+        [data-testid="stSelectboxVirtualDropdown"] * {
+            color: #182230 !important;
+            -webkit-text-fill-color: #182230 !important;
+        }
 
-        [data-testid="stSelectbox"] [data-baseweb="select"] > div > div > div:first-child { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-
-        [data-testid="stSelectbox"] [role="option"], [data-testid="stSelectbox"] [role="listbox"] *, [data-testid="stSelectboxVirtualDropdown"] * { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-
-
-        /* Placeholder text: white, without outline or shadow */
         [data-testid="stSelectbox"] input::placeholder,
         [data-testid="stTextInput"] input::placeholder {
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
+            color: #64748b !important;
+            -webkit-text-fill-color: #64748b !important;
             -webkit-text-stroke: 0 !important;
             text-shadow: none !important;
             opacity: 1 !important;
         }
 
-
-        [data-testid="stTextInput"] label, [data-testid="stSelectbox"] label, [data-testid="stTextInput"] label *, [data-testid="stSelectbox"] label * { color: #000000 !important; }
+        [data-testid="stTextInput"] label, [data-testid="stSelectbox"] label,
+        [data-testid="stTextInput"] label *, [data-testid="stSelectbox"] label * { color: #182230 !important; }
 
         [data-testid="stSidebar"] [data-testid="stRadio"] label { background: transparent; border-radius: 8px; padding: .25rem .45rem; }
         [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background: #284568; }

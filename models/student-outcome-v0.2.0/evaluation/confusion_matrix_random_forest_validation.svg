@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500" viewBox="0 0 700 500" role="img" aria-label="Random Forest validation confusion matrix">
+<title>Random Forest validation confusion matrix</title>
+<style>text{font-family:Arial,sans-serif;fill:#172b4d}.title{font-size:20px;font-weight:700}.axis{font-size:13px}.value{font-size:13px;font-weight:700}.legend{font-size:12px}</style>
+<text x="350.0" y="30" text-anchor="middle" class="title">Random Forest validation confusion matrix</text>
+<text x="383.0" y="75" text-anchor="middle" class="axis">Predicted</text>
+<text x="45" y="243.0" text-anchor="middle" class="axis" transform="rotate(-90 45 243.0)">Actual</text>
+<text x="291.0" y="93" text-anchor="middle" class="axis">Dropout</text>
+<text x="383.0" y="93" text-anchor="middle" class="axis">Enrolled</text>
+<text x="475.0" y="93" text-anchor="middle" class="axis">Graduate</text>
+<text x="230" y="156.0" text-anchor="end" class="axis">Dropout</text>
+<rect x="245" y="105" width="92" height="92" fill="#a4b3f5" stroke="#ffffff" stroke-width="3"/>
+<text x="291.0" y="156.0" text-anchor="middle" class="value">151</text>
+<rect x="337" y="105" width="92" height="92" fill="#d8e7f5" stroke="#ffffff" stroke-width="3"/>
+<text x="383.0" y="156.0" text-anchor="middle" class="value">21</text>
+<rect x="429" y="105" width="92" height="92" fill="#d0dff5" stroke="#ffffff" stroke-width="3"/>
+<text x="475.0" y="156.0" text-anchor="middle" class="value">41</text>
+<text x="230" y="248.0" text-anchor="end" class="axis">Enrolled</text>
+<rect x="245" y="197" width="92" height="92" fill="#d1e0f5" stroke="#ffffff" stroke-width="3"/>
+<text x="291.0" y="248.0" text-anchor="middle" class="value">38</text>
+<rect x="337" y="197" width="92" height="92" fill="#cddcf5" stroke="#ffffff" stroke-width="3"/>
+<text x="383.0" y="248.0" text-anchor="middle" class="value">48</text>
+<rect x="429" y="197" width="92" height="92" fill="#d3e2f5" stroke="#ffffff" stroke-width="3"/>
+<text x="475.0" y="248.0" text-anchor="middle" class="value">33</text>
+<text x="230" y="340.0" text-anchor="end" class="axis">Graduate</text>
+<rect x="245" y="289" width="92" height="92" fill="#dbeaf5" stroke="#ffffff" stroke-width="3"/>
+<text x="291.0" y="340.0" text-anchor="middle" class="value">13</text>
+<rect x="337" y="289" width="92" height="92" fill="#d5e4f5" stroke="#ffffff" stroke-width="3"/>
+<text x="383.0" y="340.0" text-anchor="middle" class="value">30</text>
+<rect x="429" y="289" width="92" height="92" fill="#6e7df5" stroke="#ffffff" stroke-width="3"/>
+<text x="475.0" y="340.0" text-anchor="middle" class="value">289</text>
+</svg>

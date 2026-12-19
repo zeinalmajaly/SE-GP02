@@ -47,8 +47,10 @@ def load_uci_training_data() -> tuple[pd.DataFrame, pd.Series, dict[str, Any]]:
         raise DatasetFetchError(
             f"Expected {EXPECTED_RECORDS} rows, received {len(features)} feature rows and {len(target)} target rows."
         )
-    if features.empty or features.isna().any().any() or target.isna().any():
-        raise DatasetFetchError("The fetched UCI dataset is empty or contains missing values.")
+    if features.empty:
+        raise DatasetFetchError("The fetched UCI dataset contains no feature rows.")
+    if target.isna().any():
+        raise DatasetFetchError("The fetched UCI dataset contains missing target values.")
     actual_outcomes = set(target.astype(str).unique())
     if actual_outcomes != EXPECTED_OUTCOMES:
         raise DatasetFetchError("Unexpected target classes: " + ", ".join(sorted(actual_outcomes)))

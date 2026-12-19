@@ -21,7 +21,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 | v0.1.0-design | Design | Context, containers, roles, data model, use cases | C4 L1/L2, use cases, sequence, activity, class, ERD; prompt records | FR-01..FR-10, FR-25; [uml/](../uml/), [use_cases.md](use_cases.md) |
 | v0.1.0 | Working | Data loading, synthetic identities, sign-in and roles, student list, search, filter, profile, dashboard charts | Code, unit and API tests, demo | FR-01..FR-10; `src/scripts`, `src/db`, `src/api`, `src/dashboard`; `tests/` |
 | v0.2.0-design | Design | ML pipeline and prediction service | ML documentation, component and sequence updates, ERD update | FR-11..FR-18, NFR-10, NFR-12; `ml_documentation.md`, `uml/` |
-| v0.2.0-model | Working | Training, evaluation, versioned model file and metadata | Model files, evaluation report, unit and component tests | FR-11, FR-12, NFR-10, NFR-12; `src/ml`, `models/`; `tests/` |
+| v0.2.0-model | Working | Training, evaluation, explicit model publishing and versioned metadata | Model files, evaluation report and visualizations, registry publisher, unit and component tests | FR-11, FR-12, NFR-10, NFR-12; `src/ml`, `models/`; `tests/` |
 | v0.2.0 | Working | Prediction API, estimate display, probabilities, model version, disclaimer, history, audit foundation | Code, integration tests, demo | FR-13..FR-18, FR-25 (start), NFR-03, NFR-04; `src/api`, `src/dashboard`; `tests/` |
 | v0.3.0-design | Design | Explanation module | Sequence and class updates, method choice | FR-20, FR-21, NFR-09; `uml/` |
 | v0.3.0 | Working | Per-student contributing factors, global feature summary | Code, tests, demo | FR-20, FR-21, NFR-09; `src/ml/explain.py`; `tests/` |

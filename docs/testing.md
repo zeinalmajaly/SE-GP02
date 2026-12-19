@@ -22,6 +22,13 @@ The suite includes:
 - `tests/test_security.py`: password hashes verify the original password and reject an incorrect password.
 - `tests/test_load_dataset.py`: dataset validation, synthetic identities, repeat imports, and database import behavior.
 - `tests/test_dashboard_frontend.py`: authenticated frontend API calls and outcome chart data.
+- `tests/test_preprocessing.py`: target/feature selection, leakage exclusions, missing-value preprocessing, unknown categories, invalid input, and deterministic stratified splits.
+- `tests/test_evaluate.py`: fixed-order metric calculation, Dropout recall, validation reports, and machine-readable/SVG output generation.
+- `tests/test_publish.py`: registry publishing, missing artifact, invalid/incomplete metadata, duplicate version rejection, and transaction rollback using temporary SQLite databases and synthetic artifact files.
+
+**Focused ML test run:** 10 passed on 2026-12-19 (`tests/test_preprocessing.py tests/test_evaluate.py`).
+
+**Publishing test run:** 9 passed on 2026-12-19 (`python -m pytest -q tests/test_publish.py`).
 
 API tests use a fresh temporary SQLite database per test and do not modify the local demo database.
 

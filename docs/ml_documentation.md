@@ -2,7 +2,7 @@
 
 ## 1. Purpose and current status
 
-This document defines the v0.2.0 design for training and serving a three-class academic outcome classifier. It is a design specification; no training pipeline or trained model is implemented yet. The current repository can fetch the UCI data, load demo student records into SQLite, store model-version metadata and prediction history, and route an Advisor's request through an adapter. The adapter currently reports that no evaluated model is available. See [the architecture](architecture.md) and [the increment plan](incremental_development_plan.md).
+This document defines the v0.2.0 design for training and serving a three-class academic outcome classifier. The UCI fetch/validation path, reusable preprocessing/splitting component, training and evaluation commands, immutable artifacts, and explicit SQLite registry publishing are implemented. A local artifact has been trained, evaluated, and registered. The runtime prediction adapter is still not connected to artifact loading/inference; the API therefore does not yet serve these estimates. See [the evaluation report](model_evaluation.md), [the architecture](architecture.md), and [the increment plan](incremental_development_plan.md).
 
 The estimate is decision-support information for human review. The system must not make or trigger decisions about a student, interventions, or student notifications.
 
@@ -29,20 +29,20 @@ If the team conducts a separate fairness review, use these fields only to form d
 Build preprocessing and estimator as one scikit-learn `Pipeline`/`ColumnTransformer`, fitted only on each training partition and serialized together with the estimator. Use explicit feature lists rather than selecting every numeric column.
 
 - Treat coded categorical fields (for example course, application mode, qualification and occupation codes) as categorical, not as continuous measurements. One-hot encode nominal codes with unknown-category handling for inference.
-- Keep ordered counts/grades numeric. Scale numeric values for a linear baseline; a tree-based candidate can use the same validated feature schema, with scaling omitted if it is not needed.
-- Validate required columns, types, allowed target labels, and finite numeric values. Reject missing or unexpected inputs clearly; do not silently impute in this dataset version, which is documented as having no missing values.
+- Keep ordered counts/grades numeric and standardize them after median imputation. Impute categorical codes with the most frequent training value, then one-hot encode with unknown-category handling. Impute binary indicators with the most frequent training value while preserving their 0/1 representation.
+- Validate required columns, types, allowed target labels, binary values, and finite numeric values. The current UCI snapshot has no missing cells, but median/most-frequent imputers support missing feature values without fitting on validation or test data. Missing targets, invalid values, and missing required feature columns are rejected.
 - Fit every learned transformation on training data only. Do not use `Target`, second-semester fields, synthetic identifiers, or post-outcome fields during fitting or prediction.
 
 ## 6. Data splitting and model selection
 
-Use a fixed seed (`42`) and stratified three-way splitting: reserve 20% as a final test set, then split the remaining 80% into training and validation data (75%/25% of that remainder, yielding 60%/20%/20% overall). Fix the seed for both splitting operations and record it in artifact metadata. Keep the test set untouched during model and threshold selection. Stratification preserves approximate class proportions; it does not address institution or time-based distribution shift.
+Use a fixed seed (`42`) and stratified three-way splitting: reserve 30% first, then split that holdout equally into validation and test sets. This yields 70% training, 15% validation, and 15% test (for row counts where those percentages are integral; otherwise use the nearest stratified integer allocation). `src/ml/preprocessing.py::stratified_split` implements this split and checks that each class has enough rows for all three partitions. Fix the seed for both splitting operations and record it in artifact metadata. Keep the test set untouched during model and threshold selection. Stratification preserves approximate class proportions; it does not address institution or time-based distribution shift.
 
 Compare at least:
 
-1. **Baseline:** `DummyClassifier(strategy="prior")`, to establish a class-frequency reference.
-2. **Stronger candidate:** `RandomForestClassifier` with a fixed estimator count, `random_state=42`, and single-threaded execution for repeatability. Use preprocessing appropriate to categorical and numeric columns. Select the candidate and any hyperparameters using training/validation results only; do not claim it is stronger until the held-out results support that description.
+1. **Baseline:** multiclass Logistic Regression with `lbfgs`, `C=1.0`, `max_iter=2000`, and `random_state=42`.
+2. **Stronger candidate:** `RandomForestClassifier` (`n_estimators=300`, `max_features="sqrt"`, `min_samples_leaf=2`, `class_weight="balanced_subsample"`, `random_state=42`, `n_jobs=1`). The random forest is a candidate; call it stronger only if evaluation supports that claim.
 
-Choose the published candidate using validation macro-F1, alongside per-class recall and error patterns. Do not tune against the test set. Report both models on the same untouched test split after selection.
+Choose the candidate with the highest validation macro-F1. Break an exact tie with higher Dropout recall; if both metrics tie, choose Logistic Regression as the simpler model. Do not tune against or inspect test results before selection. Once selected, refit the complete pipeline on training plus validation rows, then evaluate the held-out test partition once. Report validation metrics for both candidates and final test metrics for the selected model.
 
 ## 7. Evaluation metrics
 
@@ -58,13 +58,17 @@ Include the split seed and sample counts/class distribution for every partition.
 
 Record the UCI dataset ID, retrieval date, dataset fingerprint (where available), feature allowlist, excluded features, target labels, preprocessing configuration, split proportions and seed, package versions, model class/parameters, evaluation results, intended use, and limitations. Training and evaluation should be runnable by documented commands and deterministic where the libraries permit. Record any nondeterminism or environment dependence.
 
-Publish each accepted model as an immutable, versioned artifact (for example `models/<model_version_id>/model.joblib`) with a metadata JSON file. Do not overwrite a released version. Metadata must include a model version ID, artifact checksum, dataset/source details, feature schema, preprocessing and model configuration, seed/splits, metrics and confusion matrix, publication time, intended use, and limitations. Restrict artifact loading to trusted files produced by this project because joblib deserialization can execute code.
+Run training and final evaluation from the repository root with `python -m src.ml.train`. It reads `data/raw/data.csv`, or the local path in `UCI_DATASET_PATH`, or `--input PATH`; `--output-dir` and `--model-version` can override defaults. The default model version is `student-outcome-v0.2.0`. This writes an immutable artifact and metadata but does not register it.
 
-Register a published model in SQLite `model_versions` with its version ID, artifact path, publication time, intended use, metrics, and limitations. The current table already has fields for macro-F1, per-class recall, confusion matrix, and global feature summary. The design ERD will add explicit dataset/version provenance, feature schema, preprocessing configuration, seed/split configuration, and artifact checksum fields so that the registration can identify and reproduce the published artifact. A prediction references `model_version_id`; this preserves which artifact generated each result.
+The completed run's measured comparison, final test metrics, confusion matrix, and artifact checksum are recorded in [model_evaluation.md](model_evaluation.md). These are observed results for this dataset and split, not expected performance at another institution.
+
+Publish an evaluated artifact with `python -m src.ml.publish --metadata models/<model_version_id>/metadata.json`. The command verifies the immutable artifact exists and matches its SHA-256, requires completed final-test metrics, validates the version ID and metadata, then registers it in the existing SQLite `model_versions` table in a transaction. It rejects duplicate version IDs; it never overwrites a released version. Restrict artifact loading to trusted files produced by this project because joblib deserialization can execute code.
+
+The publisher writes version ID, artifact path, publication time, intended use, macro-F1, per-class recall, confusion matrix, and limitations into the existing `model_versions` columns. The DB schema remains unchanged. At runtime, select the active model as the row with greatest `published_at`, with `model_version_id` as a deterministic tie-breaker; load only that registered artifact after verifying it is available. Prediction rows continue referencing `model_version_id` through the existing foreign key, preserving the exact version used even when a later model becomes active. Until runtime selection/loading is implemented, no active version is served by the predictor adapter.
 
 ## 9. Prediction service and existing application integration
 
-The offline training pipeline fetches data through `load_uci_training_data()`, validates the prediction feature schema, performs splitting, fits and compares candidates, evaluates the selected model, writes a versioned artifact and metadata, and registers the model. It does not write training rows to the application `students` table.
+The offline training pipeline reads and validates the local UCI dataset, performs splitting, fits and compares candidates, evaluates the selected model, and writes a versioned artifact and metadata. Publication is a separate explicit command that registers the evaluated version. The pipeline does not write training rows to the application `students` table.
 
 At runtime, `POST /students/{student_id}/predictions` remains the Advisor-facing route. It reads the student's `features_json`, and `src/ml/predictor.py` remains the adapter boundary. Preserve the existing result contract:
 

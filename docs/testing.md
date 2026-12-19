@@ -1,9 +1,33 @@
+# Verification status
 
-# v0.1.0 verification status
+## Automated tests
+
+Install the development and test dependencies in the project virtual environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Run the full test suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+**Latest recorded run:** 30 passed on 2026-12-19. Four dependency deprecation warnings were reported; there were no failing tests.
+
+The suite includes:
+
+- `tests/test_api.py`: login validation, authentication, Advisor/Administrator permissions, logout, student search by ID and name, combined course/outcome filters, pagination, profile lookup, and outcome summary.
+- `tests/test_security.py`: password hashes verify the original password and reject an incorrect password.
+- `tests/test_load_dataset.py`: dataset validation, synthetic identities, repeat imports, and database import behavior.
+- `tests/test_dashboard_frontend.py`: authenticated frontend API calls and outcome chart data.
+
+API tests use a fresh temporary SQLite database per test and do not modify the local demo database.
 
 ## Backend manual checks
 
-Ahmed ran the API locally and checked these results in the FastAPI interactive page at `/docs`:
+The following checks were previously performed in FastAPI's interactive page at `/docs`:
 
 | Check | Observed result |
 |---|---|
@@ -14,4 +38,4 @@ Ahmed ran the API locally and checked these results in the FastAPI interactive p
 | Sign-out | 204 No Content |
 | Reuse the signed-out token at `/auth/me` | 401 Unauthorized |
 
-These are manual checks, not an automated test suite. Automated unit and API tests required for v0.1.0 are still to be added and run as part of team integration.
+These manual checks are separate from the automated tests above.

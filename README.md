@@ -13,7 +13,7 @@
 | Student name | Student ID |
 |---|---|
 | Zein Al-Majali | 20230185 |
-| Randa Altajee | 20230391 |
+| Randa Altaji | 20230391 |
 | Ahmed Sabri | 20230018 |
 | Nicole Ansara | 20230273 |
 
@@ -74,8 +74,46 @@ The v0.1.0 backend setup, database schema, account creation, and API instruction
 | Member | Main responsibility | Commits |
 |---|---|---|
 | Zein Al-Majali | Create Repository, README, requirements, project description, prompts folder and data folder and reviewing others' work| `30` |
-| Randa Altajee | use case description, use case diagram, sequence diagram and activity diagram | `13` |
+| Randa Altaji | Use case descriptions, use case diagram, sequence diagram, activity diagram, automated testing, API integration testing, GitHub Actions and testing documentation | `13` |
 | Ahmed Sabri | Architecture, C4 diagrams, class diagram, ERD, and v0.1.0 backend/database work | `19` |
 | Nicole Ansara | incremental develpoment plan and traceability matrix  | `6` |
 
 Commit count alone does not determine contribution quality. Members also review AI-generated output on a rotating basis; see [docs/ai_development_log.md](docs/ai_development_log.md).
+
+## 7. Automated Testing
+
+The project uses pytest to test authentication, role-based
+permissions, student records, dataset loading and API integration.
+
+### Running the tests
+
+From the project root, install the required dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Run all tests:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Run tests with code coverage:
+
+```bash
+python -m pytest tests/ -v --cov=src --cov-report=term-missing
+```
+
+### Testing results (v0.1.0)
+
+| Metric | Result |
+|---|---:|
+| Tests passed | 48 |
+| Tests failed | 0 |
+| Code coverage | 83% |
+
+Automated tests are also executed through GitHub Actions on
+configured branch pushes and pull requests targeting main or dev.
+
+Detailed results are available in [Testing Report](docs/testing.md).

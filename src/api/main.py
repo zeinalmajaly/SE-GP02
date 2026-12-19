@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 
 from src.auth.security import hash_password, hash_session_token, new_session_token, verify_password
 from src.db.database import database_connection, initialize_database
+from src.db.predictions import create_prediction, get_student_prediction_history
+from src.ml.predictor import InvalidPredictionInputError, ModelUnavailableError, predict_student
 
 
 SESSION_HOURS = 8
@@ -62,6 +64,25 @@ class StudentProfile(StudentListItem):
 class OutcomeSummary(BaseModel):
     counts: dict[str, int]
     total: int
+
+
+class PredictionHistoryItem(BaseModel):
+    prediction_id: str
+    student_id: str
+    requested_by_user_id: int
+    model_version_id: str
+    predicted_outcome: str
+    override_outcome: str | None
+    probabilities: dict[str, float]
+    explanation_factors: list[dict[str, Any]]
+    generated_at: str
+    decision_status: str
+    decision_reason: str | None
+    decision_at: str | None
+
+
+class CreatedPrediction(PredictionHistoryItem):
+    decision_support_notice: str
 
 
 def _user_view(row: sqlite3.Row) -> UserView:
@@ -227,6 +248,84 @@ def outcome_summary(
     ):
         counts[row["outcome"]] = row["count"]
     return OutcomeSummary(counts=counts, total=sum(counts.values()))
+
+
+@app.get("/students/{student_id}/predictions", response_model=list[PredictionHistoryItem])
+def student_prediction_history(
+    student_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor", "Administrator"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> list[PredictionHistoryItem]:
+    """Return the signed-in user's authorized view of one student's saved estimates."""
+    student = connection.execute(
+        "SELECT 1 FROM students WHERE student_id = ?",
+        (student_id,),
+    ).fetchone()
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student was not found.")
+    return [PredictionHistoryItem(**item) for item in get_student_prediction_history(connection, student_id)]
+
+
+@app.post("/students/{student_id}/predictions", response_model=CreatedPrediction, status_code=201)
+def request_student_prediction(
+    student_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> CreatedPrediction:
+    """Request and persist one estimate; unavailable models produce no saved result."""
+    student = connection.execute(
+        "SELECT features_json FROM students WHERE student_id = ?",
+        (student_id,),
+    ).fetchone()
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student was not found.")
+    try:
+        features = json.loads(student["features_json"])
+    except (TypeError, json.JSONDecodeError):
+        raise HTTPException(status_code=422, detail="This student's feature data is invalid.") from None
+
+    try:
+        result = predict_student(features)
+    except InvalidPredictionInputError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    except ModelUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from None
+
+    required = {"model_version_id", "predicted_outcome", "probabilities"}
+    if not isinstance(result, dict) or not required.issubset(result):
+        raise HTTPException(status_code=503, detail="The model service returned an incomplete result.")
+    version_id = result["model_version_id"]
+    if not isinstance(version_id, str) or connection.execute(
+        "SELECT 1 FROM model_versions WHERE model_version_id = ?", (version_id,)
+    ).fetchone() is None:
+        raise HTTPException(status_code=503, detail="The model version is not registered in the application.")
+
+    try:
+        prediction_id = create_prediction(
+            connection,
+            student_id=student_id,
+            requested_by_user_id=user["id"],
+            model_version_id=version_id,
+            predicted_outcome=result["predicted_outcome"],
+            probabilities=result["probabilities"],
+            explanation_factors=result.get("explanation_factors", []),
+        )
+    except (TypeError, ValueError, sqlite3.IntegrityError) as error:
+        connection.rollback()
+        raise HTTPException(status_code=502, detail=f"The model returned an invalid result: {error}") from None
+
+    connection.commit()
+    saved = next(
+        item for item in get_student_prediction_history(connection, student_id)
+        if item["prediction_id"] == prediction_id
+    )
+    return CreatedPrediction(
+        **saved,
+        decision_support_notice=(
+            "This estimate is for human review and decision support only. "
+            "It is not an automatic decision about the student."
+        ),
+    )
 
 
 @app.get("/auth/advisor-only")

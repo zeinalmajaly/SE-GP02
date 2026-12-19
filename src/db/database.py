@@ -63,6 +63,49 @@ def initialize_database() -> None:
                 created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
             );
             CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+
+            CREATE TABLE IF NOT EXISTS model_versions (
+                model_version_id TEXT PRIMARY KEY,
+                artifact_path TEXT NOT NULL,
+                published_at TEXT NOT NULL,
+                intended_use TEXT NOT NULL,
+                macro_f1 REAL CHECK (macro_f1 IS NULL OR (macro_f1 >= 0 AND macro_f1 <= 1)),
+                per_class_recall_json TEXT NOT NULL DEFAULT '{}',
+                confusion_matrix_json TEXT NOT NULL DEFAULT '[]',
+                limitations TEXT NOT NULL DEFAULT '',
+                global_feature_summary_json TEXT NOT NULL DEFAULT '{}'
+            );
+
+            CREATE TABLE IF NOT EXISTS predictions (
+                prediction_id TEXT PRIMARY KEY,
+                student_id TEXT NOT NULL REFERENCES students(student_id) ON DELETE RESTRICT,
+                requested_by_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                model_version_id TEXT NOT NULL REFERENCES model_versions(model_version_id) ON DELETE RESTRICT,
+                predicted_outcome TEXT NOT NULL CHECK (predicted_outcome IN ('Dropout', 'Enrolled', 'Graduate')),
+                override_outcome TEXT CHECK (override_outcome IS NULL OR override_outcome IN ('Dropout', 'Enrolled', 'Graduate')),
+                prob_dropout REAL NOT NULL CHECK (prob_dropout >= 0 AND prob_dropout <= 1),
+                prob_enrolled REAL NOT NULL CHECK (prob_enrolled >= 0 AND prob_enrolled <= 1),
+                prob_graduate REAL NOT NULL CHECK (prob_graduate >= 0 AND prob_graduate <= 1),
+                explanation_factors_json TEXT NOT NULL DEFAULT '[]',
+                generated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                decision_status TEXT NOT NULL DEFAULT 'Pending' CHECK (decision_status IN ('Pending', 'Overridden', 'Dismissed')),
+                decision_reason TEXT,
+                decision_at TEXT,
+                CHECK (abs(prob_dropout + prob_enrolled + prob_graduate - 1.0) <= 0.001)
+            );
+            CREATE INDEX IF NOT EXISTS idx_predictions_student_time ON predictions(student_id, generated_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_predictions_model_version ON predictions(model_version_id);
+
+            CREATE TABLE IF NOT EXISTS audit_events (
+                event_id TEXT PRIMARY KEY,
+                actor_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                action TEXT NOT NULL,
+                target_type TEXT NOT NULL,
+                target_id TEXT NOT NULL,
+                occurred_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                details_json TEXT NOT NULL DEFAULT '{}'
+            );
+            CREATE INDEX IF NOT EXISTS idx_audit_events_time ON audit_events(occurred_at DESC);
             """
         )
 

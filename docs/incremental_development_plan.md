@@ -53,7 +53,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 - **Main question:** Can an authorized user sign in and browse synthetic student records?
 - **Tools:** Coding agent, Python, SQLite, FastAPI, Streamlit, pytest.
 - **Deliverables:** database schema creation, `src/scripts/load_dataset.py`, authentication and role checks, student list, search, filter, profile, summary charts, `prompts/v0.1.0-*.md`.
-- **Current progress:** The SQLite schema, sign-in/sign-out API, role checks, authenticated student-list/profile/outcome-summary endpoints, and UCI CSV loader are implemented. The full UCI dataset was imported into the local database. Dashboard integration, automated tests, and team review remain outstanding.
+- **Current progress:** The SQLite schema, sign-in/sign-out API, role checks, authenticated student-list/profile/outcome-summary endpoints, and UCI CSV loader are implemented. The full UCI dataset can now be fetched into memory for model work; the local demo database still uses the 99-row sample. The dashboard was manually checked with that sample. Automated tests and team review remain outstanding.
 - **Acceptance criteria:**
   - The loading script reads the UCI CSV and creates one student record per row with a synthetic ID and name (FR-04). The raw dataset is not committed.
   - Sign-in, sign-out, and role-based access work, and passwords are stored hashed (FR-01 to FR-03, NFR-07).

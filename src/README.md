@@ -52,3 +52,13 @@ For the checked-in small CSV sample:
 ```
 
 The sample is intended for a quick local demo and has raw UCI feature columns; synthetic IDs and names are generated during import. Neither the downloaded source file nor the local SQLite database should be committed.
+
+## Fetch the full dataset for model work
+
+Install the requirements, then run:
+
+```powershell
+.\\.venv\\Scripts\\python.exe -m src.scripts.inspect_uci_dataset
+```
+
+This fetches all 4,424 UCI records into memory through `ucimlrepo`, checks the feature/target data, and prints the class counts. It does not overwrite the demo database or save the raw dataset. Model-training code should call `load_uci_training_data()` from `src/ml/data_source.py`; keep the small sample CSV for quick demos and tests.

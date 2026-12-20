@@ -86,7 +86,7 @@
             <mxPoint x="934" y="364" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label2" value="Record prediction request in audit log" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label2" value="Authorize Advisor request" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="673" y="340" width="254" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg3" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -113,7 +113,7 @@
             <mxPoint x="1202" y="550" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label5" value="Request estimate with validated data" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label5" value="Request estimate with first-semester allowlisted features" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="754" y="526" width="360" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg6" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -122,7 +122,7 @@
             <mxPoint x="1470" y="612" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label6" value="Load published model" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label6" value="Load registered version and artifact" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="1209" y="588" width="254" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg7" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;" parent="1" edge="1">
@@ -162,7 +162,7 @@
             <mxPoint x="934" y="860" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label10" value="Save prediction and generation time" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label10" value="Save estimate, version, time, and audit event" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="673" y="836" width="254" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg11" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;" parent="1" edge="1">
@@ -192,7 +192,7 @@
         <mxCell id="label13" value="Display result and decision-support notice" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="137" y="1022" width="254" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="Alternate flows: denied access, invalid data, or unavailable model returns an error and does not save a new estimate." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
+        <mxCell id="note" value="At the end-of-first-semester prediction landmark, exclude second-semester fields, sensitive attributes, identifiers, and Target. Alternate flows: denied access, invalid/incompatible input, or unavailable model returns an error; no new estimate or audit success event is saved." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
           <mxGeometry x="110" y="1140" width="1380" height="64" as="geometry" />
         </mxCell>
       </root>

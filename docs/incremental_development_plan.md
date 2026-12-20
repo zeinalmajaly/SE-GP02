@@ -21,7 +21,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 | v0.1.0-design | Design | Context, containers, roles, data model, use cases | C4 L1/L2, use cases, sequence, activity, class, ERD; prompt records | FR-01..FR-10, FR-25; [uml/](../uml/), [use_cases.md](use_cases.md) |
 | v0.1.0 | Working | Data loading, synthetic identities, sign-in and roles, student list, search, filter, profile, dashboard charts | Code, unit and API tests, demo | FR-01..FR-10; `src/scripts`, `src/db`, `src/api`, `src/dashboard`; `tests/` |
 | v0.2.0-design | Design | ML pipeline and prediction service | ML documentation, component and sequence updates, ERD update | FR-11..FR-18, NFR-10, NFR-12; `ml_documentation.md`, `uml/` |
-| v0.2.0-model | Working | Training, evaluation, versioned model file and metadata | Model files, evaluation report, unit and component tests | FR-11, FR-12, NFR-10, NFR-12; `src/ml`, `models/`; `tests/` |
+| v0.2.0-model | Working | Training, evaluation, explicit model publishing and versioned metadata | Model files, evaluation report and visualizations, registry publisher, unit and component tests | FR-11, FR-12, NFR-10, NFR-12; `src/ml`, `models/`; `tests/` |
 | v0.2.0 | Working | Prediction API, estimate display, probabilities, model version, disclaimer, history, audit foundation | Code, integration tests, demo | FR-13..FR-18, FR-25 (start), NFR-03, NFR-04; `src/api`, `src/dashboard`; `tests/` |
 | v0.3.0-design | Design | Explanation module | Sequence and class updates, method choice | FR-20, FR-21, NFR-09; `uml/` |
 | v0.3.0 | Working | Per-student contributing factors, global feature summary | Code, tests, demo | FR-20, FR-21, NFR-09; `src/ml/explain.py`; `tests/` |
@@ -53,7 +53,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 - **Main question:** Can an authorized user sign in and browse synthetic student records?
 - **Tools:** Coding agent, Python, SQLite, FastAPI, Streamlit, pytest.
 - **Deliverables:** database schema creation, `src/scripts/load_dataset.py`, authentication and role checks, student list, search, filter, profile, summary charts, `prompts/v0.1.0-*.md`.
-- **Current progress:** The SQLite schema, sign-in/sign-out API, role checks, authenticated student-list/profile/outcome-summary endpoints, and UCI CSV loader are implemented. The full UCI dataset was imported into the local database. Dashboard integration, automated tests, and team review remain outstanding.
+- **Current progress:** The SQLite schema, sign-in/sign-out API, role checks, authenticated student-list/profile/outcome-summary endpoints, and UCI CSV loader are implemented. The full UCI dataset can now be fetched into memory for model work; the local demo database still uses the 99-row sample. The dashboard was manually checked with that sample. Automated tests and team review remain outstanding.
 - **Acceptance criteria:**
   - The loading script reads the UCI CSV and creates one student record per row with a synthetic ID and name (FR-04). The raw dataset is not committed.
   - Sign-in, sign-out, and role-based access work, and passwords are stored hashed (FR-01 to FR-03, NFR-07).
@@ -73,6 +73,8 @@ Versions follow `vMAJOR.MINOR.PATCH`.
   - Documented choice of baseline and stronger model, stratified split, random seed, and metrics (macro-F1, per-class recall, confusion matrix).
   - Handling of sensitive attributes (gender, nationality, marital status, age at enrollment) is stated.
   - Diagrams show where the model is loaded and how failures are reported (NFR-04).
+
+- **Design status:** Drafted in `docs/ml_documentation.md`; component, prediction-request sequence, and ERD sources now describe the offline pipeline, first-semester feature boundary, artifact provenance, runtime adapter, and failure handling. This remains a design checkpoint pending team review. Training code and trained artifacts are not part of this stage.
 
 ### v0.2.0-model: Trained and evaluated model
 

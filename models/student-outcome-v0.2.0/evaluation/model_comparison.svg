@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="510" viewBox="0 0 900 510" role="img" aria-label="Validation model comparison">
+<title>Validation model comparison</title>
+<style>text{font-family:Arial,sans-serif;fill:#172b4d}.title{font-size:20px;font-weight:700}.axis{font-size:13px}.value{font-size:13px;font-weight:700}.legend{font-size:12px}</style>
+<text x="450.0" y="30" text-anchor="middle" class="title">Validation model comparison</text>
+<line x1="120" y1="400" x2="840" y2="400" stroke="#60758a"/>
+<line x1="120" y1="400.0" x2="840" y2="400.0" stroke="#e3e9ef"/>
+<text x="108" y="404.0" text-anchor="end" class="legend">0.0</text>
+<line x1="120" y1="338.0" x2="840" y2="338.0" stroke="#e3e9ef"/>
+<text x="108" y="342.0" text-anchor="end" class="legend">0.2</text>
+<line x1="120" y1="276.0" x2="840" y2="276.0" stroke="#e3e9ef"/>
+<text x="108" y="280.0" text-anchor="end" class="legend">0.4</text>
+<line x1="120" y1="214.0" x2="840" y2="214.0" stroke="#e3e9ef"/>
+<text x="108" y="218.0" text-anchor="end" class="legend">0.6</text>
+<line x1="120" y1="152.0" x2="840" y2="152.0" stroke="#e3e9ef"/>
+<text x="108" y="156.0" text-anchor="end" class="legend">0.8</text>
+<line x1="120" y1="90.0" x2="840" y2="90.0" stroke="#e3e9ef"/>
+<text x="108" y="94.0" text-anchor="end" class="legend">1.0</text>
+<text x="210.0" y="425" text-anchor="middle" class="axis">Accuracy</text>
+<rect x="161.0" y="170.3" width="40" height="229.7" fill="#3268a8"/>
+<text x="181.0" y="163.3" text-anchor="middle" class="legend">0.741</text>
+<rect x="219.0" y="172.2" width="40" height="227.8" fill="#e39b3b"/>
+<text x="239.0" y="165.2" text-anchor="middle" class="legend">0.735</text>
+<text x="390.0" y="425" text-anchor="middle" class="axis">Macro-F1</text>
+<rect x="341.0" y="196.2" width="40" height="203.8" fill="#3268a8"/>
+<text x="361.0" y="189.2" text-anchor="middle" class="legend">0.658</text>
+<rect x="399.0" y="193.4" width="40" height="206.6" fill="#e39b3b"/>
+<text x="419.0" y="186.4" text-anchor="middle" class="legend">0.667</text>
+<text x="570.0" y="425" text-anchor="middle" class="axis">Weighted F1</text>
+<rect x="521.0" y="174.6" width="40" height="225.4" fill="#3268a8"/>
+<text x="541.0" y="167.6" text-anchor="middle" class="legend">0.727</text>
+<rect x="579.0" y="174.3" width="40" height="225.7" fill="#e39b3b"/>
+<text x="599.0" y="167.3" text-anchor="middle" class="legend">0.728</text>
+<text x="750.0" y="425" text-anchor="middle" class="axis">Dropout recall</text>
+<rect x="701.0" y="174.4" width="40" height="225.6" fill="#3268a8"/>
+<text x="721.0" y="167.4" text-anchor="middle" class="legend">0.728</text>
+<rect x="759.0" y="180.2" width="40" height="219.8" fill="#e39b3b"/>
+<text x="779.0" y="173.2" text-anchor="middle" class="legend">0.709</text>
+<rect x="345" y="475" width="15" height="15" fill="#3268a8"/>
+<text x="367" y="488" class="legend">Logistic Regression</text>
+<rect x="550" y="475" width="15" height="15" fill="#e39b3b"/>
+<text x="572" y="488" class="legend">Random Forest</text>
+</svg>

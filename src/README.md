@@ -1,4 +1,4 @@
-# v0.1.0 backend setup
+# Backend setup and API
 
 This part creates the SQLite users/students tables and a small FastAPI sign-in API. It uses only synthetic/demo accounts and records.
 
@@ -34,6 +34,13 @@ Open `http://127.0.0.1:8000/docs` for the interactive API page. Sign in at `POST
 - `users`: email, display name, salted password hash, role, active flag.
 - `students`: synthetic student ID/name, course, actual dataset outcome, and remaining source fields stored as JSON for the profile and loader to use.
 - `sessions`: only a hash of each temporary bearer token and its expiration time.
+- `model_versions`: version, artifact path, and evaluation/limitations metadata for a published model.
+- `predictions`: saved outcome, class probabilities, model version, generation time, explanations, and later decision fields.
+- `audit_events`: append-only application events, including prediction requests.
+
+## Prediction history (v0.2.0 backend work)
+
+Signed-in Advisors and Administrators can retrieve a student's saved prediction history from `GET /students/{student_id}/predictions`. Advisors request a new estimate using `POST /students/{student_id}/predictions`. The API reads that student's stored feature data, calls the model adapter in `src/ml/predictor.py`, checks the model version and all three probabilities, saves the result, and writes an audit event. Until an evaluated model is available, the request returns `503 Service Unavailable` and saves nothing; it never returns a placeholder estimate. The adapter contract expects `model_version_id`, `predicted_outcome`, `probabilities` (`Dropout`, `Enrolled`, `Graduate`), and optional `explanation_factors`.
 
 ## Load student records
 
@@ -52,3 +59,15 @@ For the checked-in small CSV sample:
 ```
 
 The sample is intended for a quick local demo and has raw UCI feature columns; synthetic IDs and names are generated during import. Neither the downloaded source file nor the local SQLite database should be committed.
+
+## Fetch the full dataset for model work
+
+Install the requirements, then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.scripts.inspect_uci_dataset
+```
+
+This fetches all 4,424 UCI records into memory through `ucimlrepo`, checks the feature/target data, and prints the class counts. It does not overwrite the demo database or save the raw dataset. Train and evaluate with `python -m src.ml.train`. By default, the command reads and validates `data/raw/data.csv`, compares Logistic Regression and Random Forest on stratified validation data, evaluates the selected pipeline on the untouched test partition, then writes `models/student-outcome-v0.2.0/model.joblib` and `metadata.json`. Run `python -m src.ml.evaluate` to produce validation comparisons, final held-out test results, JSON/CSV reports, and SVG visualizations under `models/student-outcome-v0.2.0/evaluation/`. After review, publish with `python -m src.ml.publish --metadata models/student-outcome-v0.2.0/metadata.json`; it inserts into the existing SQLite `model_versions` table and rejects duplicate versions. Set `UCI_DATASET_PATH` or pass `--input PATH` for another local CSV. Existing version directories cannot be overwritten. Keep the small sample CSV for quick demos and tests.
+
+The prediction service's future active-model policy is the most recently published row in `model_versions` by `published_at`, with `model_version_id` as deterministic tie-breaker. Each prediction retains its selected version ID through the existing foreign key. Runtime artifact loading/selection is not implemented yet.

@@ -1,0 +1,329 @@
+{
+  "artifact_sha256": "8e1206e822c759e2fa62d9e6fbba9c038aa964d7a3a61d01e5459d1d7a2f462b",
+  "class_order": [
+    "Dropout",
+    "Enrolled",
+    "Graduate"
+  ],
+  "dataset_sha256": "a1b1a6531bbb93a5c7fdf0093b47172776652a4ffb12342fb79655c85b74801b",
+  "dataset_source": "UCI Machine Learning Repository dataset 697, local CSV",
+  "final_test_selected_model": {
+    "accuracy": 0.7560240963855421,
+    "class_order": [
+      "Dropout",
+      "Enrolled",
+      "Graduate"
+    ],
+    "classification_report": {
+      "Dropout": {
+        "f1-score": 0.7735849056603774,
+        "precision": 0.780952380952381,
+        "recall": 0.7663551401869159,
+        "support": 214.0
+      },
+      "Enrolled": {
+        "f1-score": 0.4166666666666667,
+        "precision": 0.4639175257731959,
+        "recall": 0.37815126050420167,
+        "support": 119.0
+      },
+      "Graduate": {
+        "f1-score": 0.8517441860465116,
+        "precision": 0.8207282913165266,
+        "recall": 0.8851963746223565,
+        "support": 331.0
+      },
+      "accuracy": 0.7560240963855421,
+      "macro avg": {
+        "f1-score": 0.6806652527911853,
+        "precision": 0.688532732680701,
+        "recall": 0.6765675917711579,
+        "support": 664.0
+      },
+      "weighted avg": {
+        "f1-score": 0.7485810673585083,
+        "precision": 0.7439624390310092,
+        "recall": 0.7560240963855421,
+        "support": 664.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        164,
+        29,
+        21
+      ],
+      [
+        31,
+        45,
+        43
+      ],
+      [
+        15,
+        23,
+        293
+      ]
+    ],
+    "confusion_matrix_columns": "predicted",
+    "confusion_matrix_rows": "actual",
+    "dropout_recall": 0.7663551401869159,
+    "macro_f1": 0.6806652527911853,
+    "per_class": {
+      "Dropout": {
+        "f1_score": 0.7735849056603774,
+        "precision": 0.780952380952381,
+        "recall": 0.7663551401869159,
+        "support": 214
+      },
+      "Enrolled": {
+        "f1_score": 0.4166666666666667,
+        "precision": 0.4639175257731959,
+        "recall": 0.37815126050420167,
+        "support": 119
+      },
+      "Graduate": {
+        "f1_score": 0.8517441860465116,
+        "precision": 0.8207282913165266,
+        "recall": 0.8851963746223565,
+        "support": 331
+      }
+    },
+    "prediction_time_seconds": 0.08634860000074696,
+    "prediction_time_seconds_per_sample": 0.00013004307229028155,
+    "samples": 664,
+    "weighted_f1": 0.7485810673585083
+  },
+  "generated_at": "2026-12-19T20:37:10.512088+00:00",
+  "intended_use": "Decision-support information for authorized staff to review alongside student context. It is not an automatic decision about a student.",
+  "limitations": [
+    "The data is historical and represents a particular higher-education setting.",
+    "Performance may not generalize to other institutions, policies, or cohorts.",
+    "The outcome classes are imbalanced; aggregate metrics can hide weaker class recall.",
+    "Gender, nationality, marital status, and age at enrollment are excluded from prediction, but proxy effects may remain.",
+    "The end-of-first-semester prediction landmark may not match every feature's real-world availability in the source records.",
+    "Predicted probabilities are not claimed to be calibrated individual risks.",
+    "The model has no prospective validation or deployment monitoring."
+  ],
+  "model_version_id": "student-outcome-v0.2.0",
+  "output_dir": "models/student-outcome-v0.2.0/evaluation",
+  "output_files": [
+    "class_distribution.svg",
+    "classification_report_final_test_selected.json",
+    "classification_report_logistic_regression.json",
+    "classification_report_random_forest.json",
+    "confusion_matrix_final_test_selected.svg",
+    "confusion_matrix_logistic_regression_validation.svg",
+    "confusion_matrix_random_forest_validation.svg",
+    "evaluation_results.json",
+    "model_comparison.csv",
+    "model_comparison.svg"
+  ],
+  "random_seed": 42,
+  "selected_model": "RandomForestClassifier",
+  "selection_rule": "Choose the candidate with the highest validation macro-F1. Break an exact macro-F1 tie using higher validation Dropout recall. If both metrics tie, choose Logistic Regression as the simpler model. The test set is not used for selection or tuning.",
+  "split_class_distributions": {
+    "test": {
+      "Dropout": 214,
+      "Enrolled": 119,
+      "Graduate": 331
+    },
+    "train": {
+      "Dropout": 994,
+      "Enrolled": 556,
+      "Graduate": 1546
+    },
+    "validation": {
+      "Dropout": 213,
+      "Enrolled": 119,
+      "Graduate": 332
+    }
+  },
+  "split_proportions": {
+    "test": 0.15,
+    "train": 0.7,
+    "validation": 0.15
+  },
+  "split_sizes": {
+    "test": 664,
+    "train": 3096,
+    "validation": 664
+  },
+  "validation_candidates": {
+    "logistic_regression": {
+      "accuracy": 0.7409638554216867,
+      "class_order": [
+        "Dropout",
+        "Enrolled",
+        "Graduate"
+      ],
+      "classification_report": {
+        "Dropout": {
+          "f1-score": 0.7416267942583732,
+          "precision": 0.7560975609756098,
+          "recall": 0.7276995305164319,
+          "support": 213.0
+        },
+        "Enrolled": {
+          "f1-score": 0.3939393939393939,
+          "precision": 0.4936708860759494,
+          "recall": 0.3277310924369748,
+          "support": 119.0
+        },
+        "Graduate": {
+          "f1-score": 0.8370786516853933,
+          "precision": 0.7842105263157895,
+          "recall": 0.8975903614457831,
+          "support": 332.0
+        },
+        "accuracy": 0.7409638554216867,
+        "macro avg": {
+          "f1-score": 0.6575482799610534,
+          "precision": 0.6779929911224496,
+          "recall": 0.6510069947997299,
+          "support": 664.0
+        },
+        "weighted avg": {
+          "f1-score": 0.7270412762279698,
+          "precision": 0.7231227570296461,
+          "recall": 0.7409638554216867,
+          "support": 664.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          155,
+          21,
+          37
+        ],
+        [
+          35,
+          39,
+          45
+        ],
+        [
+          15,
+          19,
+          298
+        ]
+      ],
+      "confusion_matrix_columns": "predicted",
+      "confusion_matrix_rows": "actual",
+      "dropout_recall": 0.7276995305164319,
+      "macro_f1": 0.6575482799610534,
+      "per_class": {
+        "Dropout": {
+          "f1_score": 0.7416267942583732,
+          "precision": 0.7560975609756098,
+          "recall": 0.7276995305164319,
+          "support": 213
+        },
+        "Enrolled": {
+          "f1_score": 0.3939393939393939,
+          "precision": 0.4936708860759494,
+          "recall": 0.3277310924369748,
+          "support": 119
+        },
+        "Graduate": {
+          "f1_score": 0.8370786516853933,
+          "precision": 0.7842105263157895,
+          "recall": 0.8975903614457831,
+          "support": 332
+        }
+      },
+      "prediction_time_seconds": 0.013886400000046706,
+      "prediction_time_seconds_per_sample": 2.0913253012118534e-05,
+      "samples": 664,
+      "training_rows": 3096,
+      "training_time_seconds": 0.3240534000005937,
+      "weighted_f1": 0.7270412762279698
+    },
+    "random_forest": {
+      "accuracy": 0.7349397590361446,
+      "class_order": [
+        "Dropout",
+        "Enrolled",
+        "Graduate"
+      ],
+      "classification_report": {
+        "Dropout": {
+          "f1-score": 0.727710843373494,
+          "precision": 0.7475247524752475,
+          "recall": 0.7089201877934272,
+          "support": 213.0
+        },
+        "Enrolled": {
+          "f1-score": 0.44036697247706424,
+          "precision": 0.48484848484848486,
+          "recall": 0.40336134453781514,
+          "support": 119.0
+        },
+        "Graduate": {
+          "f1-score": 0.8316546762589928,
+          "precision": 0.7961432506887053,
+          "recall": 0.8704819277108434,
+          "support": 332.0
+        },
+        "accuracy": 0.7349397590361446,
+        "macro avg": {
+          "f1-score": 0.6665774973698504,
+          "precision": 0.6761721626708126,
+          "recall": 0.660921153347362,
+          "support": 664.0
+        },
+        "weighted avg": {
+          "f1-score": 0.7281858913875158,
+          "precision": 0.7247579837392284,
+          "recall": 0.7349397590361446,
+          "support": 664.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          151,
+          21,
+          41
+        ],
+        [
+          38,
+          48,
+          33
+        ],
+        [
+          13,
+          30,
+          289
+        ]
+      ],
+      "confusion_matrix_columns": "predicted",
+      "confusion_matrix_rows": "actual",
+      "dropout_recall": 0.7089201877934272,
+      "macro_f1": 0.6665774973698504,
+      "per_class": {
+        "Dropout": {
+          "f1_score": 0.727710843373494,
+          "precision": 0.7475247524752475,
+          "recall": 0.7089201877934272,
+          "support": 213
+        },
+        "Enrolled": {
+          "f1_score": 0.44036697247706424,
+          "precision": 0.48484848484848486,
+          "recall": 0.40336134453781514,
+          "support": 119
+        },
+        "Graduate": {
+          "f1_score": 0.8316546762589928,
+          "precision": 0.7961432506887053,
+          "recall": 0.8704819277108434,
+          "support": 332
+        }
+      },
+      "prediction_time_seconds": 0.08117229999970732,
+      "prediction_time_seconds_per_sample": 0.00012224743975859537,
+      "samples": 664,
+      "training_rows": 3096,
+      "training_time_seconds": 1.9200071000004755,
+      "weighted_f1": 0.7281858913875158
+    }
+  }
+}

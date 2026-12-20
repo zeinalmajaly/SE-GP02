@@ -68,6 +68,8 @@ X = dataset.data.features
 y = dataset.data.targets
 ```
 
+For model training, `src/ml/data_source.py` uses this approach to fetch the complete dataset (4,424 rows) into memory. Run `python -m src.scripts.inspect_uci_dataset` to confirm retrieval. The committed `data/sample/sample_students.csv` remains a small demo/test sample; the full data is not saved into the repository or application database by this fetch command.
+
 **Option C: manual download** from the dataset page (button "Download", then place `data.csv` in `data/raw/`).
 
 Before use, check that the file has 4,424 rows and the expected columns, and check the field delimiter (it may be a semicolon, not a comma). The loading script must handle the actual format.
@@ -106,5 +108,5 @@ For the full dataset, save UCI's `data.csv` to `data/raw/data.csv` and run `pyth
 ## 9. Related documents
 
 - `docs/requirements.md`: FR-04, NFR-06, NFR-10, NFR-12
-- `docs/ml_documentation.md` (to be created in v0.2.0-design): preprocessing, split strategy, metrics, handling of sensitive attributes
+- `docs/ml_documentation.md`: preprocessing, prediction landmark, feature boundary, split strategy, metrics, versioned artifacts, and handling of sensitive attributes
 - `docs/architecture.md`: Data Loading Script and Model Training Pipeline containers

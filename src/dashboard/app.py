@@ -40,8 +40,8 @@ def sign_out() -> None:
     st.session_state.access_token = None
     st.session_state.user = None
     st.session_state.selected_student_id = None
+    st.session_state.current_page = "Dashboard"
     st.session_state.pop("available_courses", None)
-    st.session_state.pop("dashboard_navigation", None)
     st.rerun()
 
 
@@ -49,8 +49,8 @@ def return_to_login() -> None:
     st.session_state.access_token = None
     st.session_state.user = None
     st.session_state.selected_student_id = None
+    st.session_state.current_page = "Dashboard"
     st.session_state.pop("available_courses", None)
-    st.session_state.pop("dashboard_navigation", None)
     st.rerun()
 
 
@@ -68,12 +68,12 @@ def show_api_error(exc: APIError, action: str) -> None:
 
 def navigate_to_profile(student_id: str) -> None:
     st.session_state.selected_student_id = student_id
-    st.session_state.dashboard_navigation = "Student Profile"
+    st.session_state.current_page = "Student Profile"
 
 
 def navigate_to_students() -> None:
     st.session_state.selected_student_id = None
-    st.session_state.dashboard_navigation = "Student List"
+    st.session_state.current_page = "Student List"
 
 
 def change_student_page(delta: int) -> None:
@@ -128,6 +128,7 @@ if not st.session_state.user or not st.session_state.access_token:
                         else:
                             st.session_state.access_token = access_token
                             st.session_state.user = user
+                            st.session_state.current_page = "Dashboard"
                             st.rerun()
                     except APIError as exc:
                         if exc.status_code == 401:

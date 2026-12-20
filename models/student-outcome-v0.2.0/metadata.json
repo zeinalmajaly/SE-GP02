@@ -1,0 +1,527 @@
+{
+  "algorithm": "RandomForestClassifier",
+  "artifact_path": "models/student-outcome-v0.2.0/model.joblib",
+  "artifact_sha256": "8e1206e822c759e2fa62d9e6fbba9c038aa964d7a3a61d01e5459d1d7a2f462b",
+  "class_order": [
+    "Dropout",
+    "Enrolled",
+    "Graduate"
+  ],
+  "dataset": {
+    "duplicate_source_records": 0,
+    "local_path": "data/raw/data.csv",
+    "missing_feature_values": 0,
+    "records": 4424,
+    "sha256": "a1b1a6531bbb93a5c7fdf0093b47172776652a4ffb12342fb79655c85b74801b",
+    "source": "UCI Machine Learning Repository dataset 697, local CSV",
+    "source_feature_count": 36,
+    "target_counts": {
+      "Dropout": 1421,
+      "Enrolled": 794,
+      "Graduate": 2209
+    },
+    "uci_dataset_id": 697
+  },
+  "dataset_fingerprint": {
+    "algorithm": "sha256",
+    "value": "a1b1a6531bbb93a5c7fdf0093b47172776652a4ffb12342fb79655c85b74801b"
+  },
+  "dataset_source": "UCI Machine Learning Repository dataset 697, local CSV",
+  "evaluation_metrics": {
+    "dropout_recall_reviewed": true,
+    "final_test_selected_model": {
+      "class_order": [
+        "Dropout",
+        "Enrolled",
+        "Graduate"
+      ],
+      "confusion_matrix": [
+        [
+          164,
+          29,
+          21
+        ],
+        [
+          31,
+          45,
+          43
+        ],
+        [
+          15,
+          23,
+          293
+        ]
+      ],
+      "confusion_matrix_columns": "predicted",
+      "confusion_matrix_rows": "actual",
+      "macro_f1": 0.6806652527911853,
+      "per_class_recall": {
+        "Dropout": 0.7663551401869159,
+        "Enrolled": 0.37815126050420167,
+        "Graduate": 0.8851963746223565
+      }
+    },
+    "selection_metric": "macro_f1",
+    "validation_candidates": {
+      "logistic_regression": {
+        "class_order": [
+          "Dropout",
+          "Enrolled",
+          "Graduate"
+        ],
+        "confusion_matrix": [
+          [
+            155,
+            21,
+            37
+          ],
+          [
+            35,
+            39,
+            45
+          ],
+          [
+            15,
+            19,
+            298
+          ]
+        ],
+        "confusion_matrix_columns": "predicted",
+        "confusion_matrix_rows": "actual",
+        "macro_f1": 0.6575482799610534,
+        "per_class_recall": {
+          "Dropout": 0.7276995305164319,
+          "Enrolled": 0.3277310924369748,
+          "Graduate": 0.8975903614457831
+        }
+      },
+      "random_forest": {
+        "class_order": [
+          "Dropout",
+          "Enrolled",
+          "Graduate"
+        ],
+        "confusion_matrix": [
+          [
+            151,
+            21,
+            41
+          ],
+          [
+            38,
+            48,
+            33
+          ],
+          [
+            13,
+            30,
+            289
+          ]
+        ],
+        "confusion_matrix_columns": "predicted",
+        "confusion_matrix_rows": "actual",
+        "macro_f1": 0.6665774973698504,
+        "per_class_recall": {
+          "Dropout": 0.7089201877934272,
+          "Enrolled": 0.40336134453781514,
+          "Graduate": 0.8704819277108434
+        }
+      }
+    }
+  },
+  "feature_groups": {
+    "binary": [
+      "Daytime/evening attendance",
+      "Displaced",
+      "Educational special needs",
+      "Debtor",
+      "Tuition fees up to date",
+      "Scholarship holder",
+      "International"
+    ],
+    "categorical": [
+      "Application mode",
+      "Course",
+      "Previous qualification",
+      "Mother's qualification",
+      "Father's qualification",
+      "Mother's occupation",
+      "Father's occupation"
+    ],
+    "numerical": [
+      "Application order",
+      "Previous qualification (grade)",
+      "Admission grade",
+      "Curricular units 1st sem (credited)",
+      "Curricular units 1st sem (enrolled)",
+      "Curricular units 1st sem (evaluations)",
+      "Curricular units 1st sem (approved)",
+      "Curricular units 1st sem (grade)",
+      "Curricular units 1st sem (without evaluations)",
+      "Unemployment rate",
+      "Inflation rate",
+      "GDP"
+    ]
+  },
+  "feature_list": [
+    "Application order",
+    "Previous qualification (grade)",
+    "Admission grade",
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)",
+    "Unemployment rate",
+    "Inflation rate",
+    "GDP",
+    "Application mode",
+    "Course",
+    "Previous qualification",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation",
+    "Daytime/evening attendance",
+    "Displaced",
+    "Educational special needs",
+    "Debtor",
+    "Tuition fees up to date",
+    "Scholarship holder",
+    "International"
+  ],
+  "intended_use": "Decision-support information for authorized staff to review alongside student context. It is not an automatic decision about a student.",
+  "known_limitations": [
+    "The data is historical and represents a particular higher-education setting.",
+    "Performance may not generalize to other institutions, policies, or cohorts.",
+    "The outcome classes are imbalanced; aggregate metrics can hide weaker class recall.",
+    "Gender, nationality, marital status, and age at enrollment are excluded from prediction, but proxy effects may remain.",
+    "The end-of-first-semester prediction landmark may not match every feature's real-world availability in the source records.",
+    "Predicted probabilities are not claimed to be calibrated individual risks.",
+    "The model has no prospective validation or deployment monitoring."
+  ],
+  "library_versions": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.13.0",
+    "scikit_learn": "1.10.0"
+  },
+  "model_version_id": "student-outcome-v0.2.0",
+  "preprocessed_feature_names": [
+    "numeric__Application order",
+    "numeric__Previous qualification (grade)",
+    "numeric__Admission grade",
+    "numeric__Curricular units 1st sem (credited)",
+    "numeric__Curricular units 1st sem (enrolled)",
+    "numeric__Curricular units 1st sem (evaluations)",
+    "numeric__Curricular units 1st sem (approved)",
+    "numeric__Curricular units 1st sem (grade)",
+    "numeric__Curricular units 1st sem (without evaluations)",
+    "numeric__Unemployment rate",
+    "numeric__Inflation rate",
+    "numeric__GDP",
+    "categorical__Application mode_1",
+    "categorical__Application mode_2",
+    "categorical__Application mode_5",
+    "categorical__Application mode_7",
+    "categorical__Application mode_10",
+    "categorical__Application mode_15",
+    "categorical__Application mode_16",
+    "categorical__Application mode_17",
+    "categorical__Application mode_18",
+    "categorical__Application mode_26",
+    "categorical__Application mode_27",
+    "categorical__Application mode_39",
+    "categorical__Application mode_42",
+    "categorical__Application mode_43",
+    "categorical__Application mode_44",
+    "categorical__Application mode_51",
+    "categorical__Application mode_53",
+    "categorical__Application mode_57",
+    "categorical__Course_33",
+    "categorical__Course_171",
+    "categorical__Course_8014",
+    "categorical__Course_9003",
+    "categorical__Course_9070",
+    "categorical__Course_9085",
+    "categorical__Course_9119",
+    "categorical__Course_9130",
+    "categorical__Course_9147",
+    "categorical__Course_9238",
+    "categorical__Course_9254",
+    "categorical__Course_9500",
+    "categorical__Course_9556",
+    "categorical__Course_9670",
+    "categorical__Course_9773",
+    "categorical__Course_9853",
+    "categorical__Course_9991",
+    "categorical__Previous qualification_1",
+    "categorical__Previous qualification_2",
+    "categorical__Previous qualification_3",
+    "categorical__Previous qualification_4",
+    "categorical__Previous qualification_5",
+    "categorical__Previous qualification_6",
+    "categorical__Previous qualification_9",
+    "categorical__Previous qualification_10",
+    "categorical__Previous qualification_12",
+    "categorical__Previous qualification_14",
+    "categorical__Previous qualification_15",
+    "categorical__Previous qualification_19",
+    "categorical__Previous qualification_38",
+    "categorical__Previous qualification_39",
+    "categorical__Previous qualification_40",
+    "categorical__Previous qualification_42",
+    "categorical__Previous qualification_43",
+    "categorical__Mother's qualification_1",
+    "categorical__Mother's qualification_2",
+    "categorical__Mother's qualification_3",
+    "categorical__Mother's qualification_4",
+    "categorical__Mother's qualification_5",
+    "categorical__Mother's qualification_6",
+    "categorical__Mother's qualification_9",
+    "categorical__Mother's qualification_10",
+    "categorical__Mother's qualification_11",
+    "categorical__Mother's qualification_12",
+    "categorical__Mother's qualification_14",
+    "categorical__Mother's qualification_18",
+    "categorical__Mother's qualification_19",
+    "categorical__Mother's qualification_22",
+    "categorical__Mother's qualification_26",
+    "categorical__Mother's qualification_27",
+    "categorical__Mother's qualification_29",
+    "categorical__Mother's qualification_30",
+    "categorical__Mother's qualification_34",
+    "categorical__Mother's qualification_35",
+    "categorical__Mother's qualification_36",
+    "categorical__Mother's qualification_37",
+    "categorical__Mother's qualification_38",
+    "categorical__Mother's qualification_39",
+    "categorical__Mother's qualification_40",
+    "categorical__Mother's qualification_41",
+    "categorical__Mother's qualification_42",
+    "categorical__Mother's qualification_43",
+    "categorical__Mother's qualification_44",
+    "categorical__Father's qualification_1",
+    "categorical__Father's qualification_2",
+    "categorical__Father's qualification_3",
+    "categorical__Father's qualification_4",
+    "categorical__Father's qualification_5",
+    "categorical__Father's qualification_6",
+    "categorical__Father's qualification_9",
+    "categorical__Father's qualification_10",
+    "categorical__Father's qualification_11",
+    "categorical__Father's qualification_12",
+    "categorical__Father's qualification_14",
+    "categorical__Father's qualification_18",
+    "categorical__Father's qualification_19",
+    "categorical__Father's qualification_20",
+    "categorical__Father's qualification_22",
+    "categorical__Father's qualification_25",
+    "categorical__Father's qualification_26",
+    "categorical__Father's qualification_27",
+    "categorical__Father's qualification_29",
+    "categorical__Father's qualification_30",
+    "categorical__Father's qualification_31",
+    "categorical__Father's qualification_34",
+    "categorical__Father's qualification_35",
+    "categorical__Father's qualification_36",
+    "categorical__Father's qualification_37",
+    "categorical__Father's qualification_38",
+    "categorical__Father's qualification_39",
+    "categorical__Father's qualification_40",
+    "categorical__Father's qualification_41",
+    "categorical__Father's qualification_42",
+    "categorical__Father's qualification_43",
+    "categorical__Father's qualification_44",
+    "categorical__Mother's occupation_0",
+    "categorical__Mother's occupation_1",
+    "categorical__Mother's occupation_2",
+    "categorical__Mother's occupation_3",
+    "categorical__Mother's occupation_4",
+    "categorical__Mother's occupation_5",
+    "categorical__Mother's occupation_6",
+    "categorical__Mother's occupation_7",
+    "categorical__Mother's occupation_8",
+    "categorical__Mother's occupation_9",
+    "categorical__Mother's occupation_10",
+    "categorical__Mother's occupation_90",
+    "categorical__Mother's occupation_99",
+    "categorical__Mother's occupation_122",
+    "categorical__Mother's occupation_123",
+    "categorical__Mother's occupation_125",
+    "categorical__Mother's occupation_131",
+    "categorical__Mother's occupation_132",
+    "categorical__Mother's occupation_134",
+    "categorical__Mother's occupation_141",
+    "categorical__Mother's occupation_143",
+    "categorical__Mother's occupation_144",
+    "categorical__Mother's occupation_151",
+    "categorical__Mother's occupation_152",
+    "categorical__Mother's occupation_153",
+    "categorical__Mother's occupation_171",
+    "categorical__Mother's occupation_173",
+    "categorical__Mother's occupation_175",
+    "categorical__Mother's occupation_191",
+    "categorical__Mother's occupation_192",
+    "categorical__Mother's occupation_193",
+    "categorical__Mother's occupation_194",
+    "categorical__Father's occupation_0",
+    "categorical__Father's occupation_1",
+    "categorical__Father's occupation_2",
+    "categorical__Father's occupation_3",
+    "categorical__Father's occupation_4",
+    "categorical__Father's occupation_5",
+    "categorical__Father's occupation_6",
+    "categorical__Father's occupation_7",
+    "categorical__Father's occupation_8",
+    "categorical__Father's occupation_9",
+    "categorical__Father's occupation_10",
+    "categorical__Father's occupation_90",
+    "categorical__Father's occupation_99",
+    "categorical__Father's occupation_101",
+    "categorical__Father's occupation_102",
+    "categorical__Father's occupation_103",
+    "categorical__Father's occupation_112",
+    "categorical__Father's occupation_114",
+    "categorical__Father's occupation_122",
+    "categorical__Father's occupation_123",
+    "categorical__Father's occupation_124",
+    "categorical__Father's occupation_131",
+    "categorical__Father's occupation_132",
+    "categorical__Father's occupation_134",
+    "categorical__Father's occupation_135",
+    "categorical__Father's occupation_141",
+    "categorical__Father's occupation_143",
+    "categorical__Father's occupation_144",
+    "categorical__Father's occupation_151",
+    "categorical__Father's occupation_152",
+    "categorical__Father's occupation_153",
+    "categorical__Father's occupation_154",
+    "categorical__Father's occupation_161",
+    "categorical__Father's occupation_163",
+    "categorical__Father's occupation_171",
+    "categorical__Father's occupation_172",
+    "categorical__Father's occupation_174",
+    "categorical__Father's occupation_175",
+    "categorical__Father's occupation_181",
+    "categorical__Father's occupation_182",
+    "categorical__Father's occupation_183",
+    "categorical__Father's occupation_192",
+    "categorical__Father's occupation_193",
+    "categorical__Father's occupation_194",
+    "categorical__Father's occupation_195",
+    "binary__Daytime/evening attendance",
+    "binary__Displaced",
+    "binary__Educational special needs",
+    "binary__Debtor",
+    "binary__Tuition fees up to date",
+    "binary__Scholarship holder",
+    "binary__International"
+  ],
+  "preprocessing_configuration": {
+    "binary": {
+      "imputer": "most_frequent",
+      "representation": "0/1 numeric"
+    },
+    "categorical": {
+      "encoder": "OneHotEncoder",
+      "handle_unknown": "ignore",
+      "imputer": "most_frequent",
+      "sparse_output": false
+    },
+    "excluded_post_landmark_features": [
+      "Curricular units 2nd sem (credited)",
+      "Curricular units 2nd sem (enrolled)",
+      "Curricular units 2nd sem (evaluations)",
+      "Curricular units 2nd sem (approved)",
+      "Curricular units 2nd sem (grade)",
+      "Curricular units 2nd sem (without evaluations)"
+    ],
+    "excluded_sensitive_attributes": [
+      "Gender",
+      "Nacionality",
+      "Marital status",
+      "Age at enrollment"
+    ],
+    "fit_scope": "training rows during validation; train+validation for final selected model",
+    "numeric": {
+      "imputer": "median",
+      "scaler": "StandardScaler"
+    }
+  },
+  "random_seed": 42,
+  "split_strategy": {
+    "method": "two-stage train_test_split with stratify=Target",
+    "partitions": {
+      "test": {
+        "records": 664,
+        "target_counts": {
+          "Dropout": 214,
+          "Enrolled": 119,
+          "Graduate": 331
+        }
+      },
+      "train": {
+        "records": 3096,
+        "target_counts": {
+          "Dropout": 994,
+          "Enrolled": 556,
+          "Graduate": 1546
+        }
+      },
+      "validation": {
+        "records": 664,
+        "target_counts": {
+          "Dropout": 213,
+          "Enrolled": 119,
+          "Graduate": 332
+        }
+      }
+    },
+    "proportions": {
+      "test": 0.15,
+      "train": 0.7,
+      "validation": 0.15
+    },
+    "random_seed": 42,
+    "stratified": true
+  },
+  "target_classes": [
+    "Dropout",
+    "Enrolled",
+    "Graduate"
+  ],
+  "target_column": "Target",
+  "training_parameters": {
+    "candidates": {
+      "logistic_regression": {
+        "C": 1.0,
+        "class_weight": null,
+        "max_iter": 2000,
+        "random_state": 42,
+        "solver": "lbfgs"
+      },
+      "random_forest": {
+        "class_weight": "balanced_subsample",
+        "max_features": "sqrt",
+        "min_samples_leaf": 2,
+        "n_estimators": 300,
+        "n_jobs": 1,
+        "random_state": 42
+      }
+    },
+    "final_fit_rows": 3760,
+    "selected_model_parameters": {
+      "class_weight": "balanced_subsample",
+      "max_features": "sqrt",
+      "min_samples_leaf": 2,
+      "n_estimators": 300,
+      "n_jobs": 1,
+      "random_state": 42
+    },
+    "selection_rule": "Choose the candidate with the highest validation macro-F1. Break an exact macro-F1 tie using higher validation Dropout recall. If both metrics tie, choose Logistic Regression as the simpler model. The test set is not used for selection or tuning."
+  },
+  "training_timestamp": "2026-12-19T19:54:39.851878+00:00"
+}

@@ -12,6 +12,7 @@ from src.dashboard.components import (
     outcome_bar_chart,
     outcome_chart,
     page_heading,
+    prediction_result,
 )
 
 st.set_page_config(page_title="AI Student Success Support System", page_icon="🎓", layout="wide")
@@ -23,6 +24,8 @@ if "access_token" not in st.session_state:
     st.session_state.access_token = None
 if "user" not in st.session_state:
     st.session_state.user = None
+if "prediction_student_id" not in st.session_state:
+    st.session_state.prediction_student_id = None
 if "selected_student_id" not in st.session_state:
     st.session_state.selected_student_id = None
 if "students_current_page" not in st.session_state:
@@ -153,6 +156,9 @@ with st.sidebar:
 
     if st.button("Student List", key="nav_students", use_container_width=True):
         st.session_state.current_page = "Student List"
+
+    if st.button("Student Prediction", key="nav_prediction", use_container_width=True):
+        st.session_state.current_page = "Student Prediction"
 
     if st.session_state.selected_student_id:
         if st.button("Student Profile", key="nav_profile", use_container_width=True):
@@ -353,10 +359,95 @@ elif page == "Student Profile":
             )
         except APIError as exc:
             show_api_error(exc, "load this student profile")
+elif page == "Student Prediction":
+    page_heading(
+        "Student Prediction",
+        "Request and review model estimates for a student record.",
+        "STUDENT SUCCESS SUPPORT",
+    )
+    st.info(
+        "This prediction is intended to support academic advisors in identifying students who may benefit from additional support. "
+        "It is not a definitive assessment and must not be used as an automatic decision about a student. "
+        "Advisors should consider individual circumstances and other relevant information."
+    )
+    try:
+        with st.spinner("Loading student records…"):
+            prediction_students = client.list_students(page=1, page_size=100)
+            prediction_items = list(prediction_students.get("items", []))
+            for course_page in range(2, int(prediction_students.get("total_pages", 0)) + 1):
+                prediction_items.extend(client.list_students(page=course_page, page_size=100).get("items", []))
 
+        if not prediction_items:
+            st.info("No student records are available for prediction.")
+        else:
+            student_by_id = {item["student_id"]: item for item in prediction_items if item.get("student_id")}
+            student_ids = list(student_by_id)
+            saved_prediction_id = st.session_state.get("prediction_student_id")
+            selected_index = student_ids.index(saved_prediction_id) if saved_prediction_id in student_ids else 0
+            selected_student_id = st.selectbox(
+                "Select student",
+                student_ids,
+                index=selected_index,
+                format_func=lambda value: f"{value} — {student_by_id[value].get('synthetic_name', 'Name not available')}",
+                key="prediction_student_selector",
+            )
+            st.session_state.prediction_student_id = selected_student_id
+            selected_student = student_by_id.get(selected_student_id)
+            if not selected_student_id or selected_student is None:
+                st.warning("Select a valid student record before requesting a prediction.")
+            else:
+                st.caption(
+                    f"Course: {selected_student.get('course') or 'Not available'} · "
+                    f"Actual outcome: {selected_student.get('outcome') or 'Not available'}"
+                )
+                if st.session_state.user.get("role") == "Advisor":
+                    if st.button("Predict", key="request_student_prediction", type="primary", use_container_width=True):
+                        try:
+                            with st.spinner("Requesting prediction from the model service…"):
+                                created_prediction = client.request_student_prediction(selected_student_id)
+                            st.success("Prediction received and saved.")
+                            notice = created_prediction.get("decision_support_notice")
+                            if notice:
+                                st.info(notice)
+                            st.session_state.latest_prediction = created_prediction
+                        except APIError as exc:
+                            if exc.status_code == 503:
+                                st.warning(f"A prediction is currently unavailable. {exc}")
+                            else:
+                                show_api_error(exc, "request a prediction for this student")
 
-
-
-
-
-
+                history_heading, refresh_col = st.columns([4, 1])
+                history_heading.markdown("### Prediction history")
+                refresh_history = refresh_col.button(
+                    "↻ Refresh",
+                    key=f"refresh_prediction_history_{selected_student_id}",
+                    use_container_width=True,
+                )
+                try:
+                    with st.spinner("Refreshing prediction history…" if refresh_history else "Loading prediction history…"):
+                        history = client.student_prediction_history(selected_student_id)
+                    latest_prediction = st.session_state.get("latest_prediction")
+                    if latest_prediction and latest_prediction.get("student_id") == selected_student_id:
+                        history = [latest_prediction, *[
+                            item for item in history
+                            if item.get("prediction_id") != latest_prediction.get("prediction_id")
+                        ]]
+                    history = sorted(
+                        history,
+                        key=lambda item: item.get("generated_at") if isinstance(item.get("generated_at"), str) else "",
+                        reverse=True,
+                    )
+                    if not history:
+                        st.info("No prediction history is available for this student yet.")
+                    for index, prediction in enumerate(history, start=1):
+                        timestamp = prediction.get("generated_at")
+                        label = timestamp if isinstance(timestamp, str) and timestamp.strip() else f"Prediction {index} · timestamp unavailable"
+                        with st.expander(label, expanded=index == 1):
+                            prediction_result(prediction)
+                            if prediction.get("explanation_factors"):
+                                st.caption("Explanation factors")
+                                st.json(prediction["explanation_factors"])
+                except APIError as exc:
+                    show_api_error(exc, "load prediction history")
+    except APIError as exc:
+        show_api_error(exc, "load students for prediction")

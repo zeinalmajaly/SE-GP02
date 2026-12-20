@@ -90,3 +90,10 @@ class APIClient:
         self._require_token()
         return self._request("GET", f"/students/{student_id}")
 
+    def student_prediction_history(self, student_id: str) -> list[dict[str, Any]]:
+        self._require_token()
+        return self._request("GET", f"/students/{student_id}/predictions")
+
+    def request_student_prediction(self, student_id: str) -> dict[str, Any]:
+        self._require_token()
+        return self._request("POST", f"/students/{student_id}/predictions")

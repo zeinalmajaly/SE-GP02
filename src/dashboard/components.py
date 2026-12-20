@@ -28,32 +28,32 @@ def apply_theme() -> None:
         [data-testid="stSelectbox"] [role="combobox"],
         .st-key-student_course_input input,
         .st-key-student_outcome_input input {
-            color: #182230 !important;
-            -webkit-text-fill-color: #182230 !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
             opacity: 1 !important;
         }
         [data-testid="stSelectbox"] [data-baseweb="select"] > div > div > div:first-child {
-            color: #182230 !important;
-            -webkit-text-fill-color: #182230 !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
         }
         [data-testid="stSelectbox"] [role="option"],
         [data-testid="stSelectbox"] [role="listbox"] *,
         [data-testid="stSelectboxVirtualDropdown"] * {
-            color: #182230 !important;
-            -webkit-text-fill-color: #182230 !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
         }
 
         [data-testid="stSelectbox"] input::placeholder,
         [data-testid="stTextInput"] input::placeholder {
-            color: #64748b !important;
-            -webkit-text-fill-color: #64748b !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
             -webkit-text-stroke: 0 !important;
             text-shadow: none !important;
             opacity: 1 !important;
         }
 
         [data-testid="stTextInput"] label, [data-testid="stSelectbox"] label,
-        [data-testid="stTextInput"] label *, [data-testid="stSelectbox"] label * { color: #182230 !important; }
+        [data-testid="stTextInput"] label *, [data-testid="stSelectbox"] label * { color: #ffffff !important; }
 
         [data-testid="stSidebar"] [data-testid="stRadio"] label { background: transparent; border-radius: 8px; padding: .25rem .45rem; }
         [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background: #284568; }
@@ -81,6 +81,25 @@ def apply_theme() -> None:
         .login-caption { text-align: center; color: #64748b; margin-bottom: 1.4rem; }
 
         div[data-testid="stForm"] { border: 0; }
+
+        /* Make student profile metric labels and values readable */
+        [data-testid="stMetric"],
+        [data-testid="stMetric"] * {
+            color: #172c4a !important;
+            -webkit-text-fill-color: #172c4a !important;
+            opacity: 1 !important;
+        }
+
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricLabel"] *,
+        [data-testid="stMetricValue"] * {
+            color: #172c4a !important;
+            -webkit-text-fill-color: #172c4a !important;
+            opacity: 1 !important;
+        }
+
+
         </style>""",
         unsafe_allow_html=True,
     )
@@ -224,10 +243,60 @@ def decision_support_notice() -> None:
     st.info("Outcome information is for human review and decision support. It is not an automatic decision about any student.")
 
 
+def prediction_result(prediction: Mapping[str, Any]) -> None:
+    """Render a prediction using only fields and values returned by the API."""
+    outcome = prediction.get("predicted_outcome")
+    outcome = outcome.strip() if isinstance(outcome, str) and outcome.strip() else "Outcome unavailable"
+    st.markdown("#### Prediction result")
+    with st.container(border=True):
+        st.markdown("**Predicted student outcome**")
+        st.subheader(outcome)
+        probabilities = prediction.get("probabilities")
+        probabilities = probabilities if isinstance(probabilities, Mapping) else {}
+        outcomes = ("Dropout", "Enrolled", "Graduate")
+        valid_probabilities: list[tuple[str, float]] = []
+        columns = st.columns(3)
+        for column, name in zip(columns, outcomes):
+            value = probabilities.get(name)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and pd.notna(value) and 0 <= value <= 1:
+                probability = float(value)
+                valid_probabilities.append((name, probability))
+                column.metric(name, f"{probability:.1%}")
+            else:
+                column.metric(name, "Not available")
 
+        if valid_probabilities:
+            chart_data = pd.DataFrame(valid_probabilities, columns=["Outcome", "Probability"])
+            fig = px.bar(
+                chart_data,
+                x="Outcome",
+                y="Probability",
+                color="Outcome",
+                color_discrete_map=OUTCOME_COLORS,
+                category_orders={"Outcome": list(outcomes)},
+                text=chart_data["Probability"].map(lambda value: f"{value:.1%}"),
+            )
+            fig.update_traces(
+                textposition="outside",
+                cliponaxis=False,
+                hovertemplate="%{x}<br>Probability: %{y:.1%}<extra></extra>",
+            )
+            fig.update_layout(
+                title="Outcome probabilities",
+                showlegend=False,
+                xaxis_title=None,
+                yaxis_title="Probability",
+                yaxis=dict(range=[0, 1], tickformat=".0%", gridcolor="#e1e8f0"),
+                margin=dict(t=55, b=10, l=10, r=10),
+                height=300,
+            )
+            _apply_chart_contrast(fig)
+            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "responsive": True})
+        else:
+            st.info("The API response did not include valid outcome probabilities to chart.")
 
-
-
-
-
-
+        details = st.columns(2)
+        model_version = prediction.get("model_version_id")
+        generated_at = prediction.get("generated_at")
+        details[0].metric("Model version", model_version if isinstance(model_version, str) and model_version.strip() else "Not available")
+        details[1].metric("Prediction timestamp", generated_at if isinstance(generated_at, str) and generated_at.strip() else "Not available")

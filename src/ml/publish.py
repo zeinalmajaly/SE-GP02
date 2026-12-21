@@ -65,6 +65,10 @@ def _validate_evaluation(metadata: dict[str, Any]) -> tuple[float, dict[str, flo
     if not isinstance(evaluation, dict):
         evaluation = metadata.get("final_test_selected_model")
     if not isinstance(evaluation, dict):
+        evaluation_metrics = metadata.get("evaluation_metrics")
+        if isinstance(evaluation_metrics, dict):
+            evaluation = evaluation_metrics.get("final_test_selected_model")
+    if not isinstance(evaluation, dict):
         raise PublishingError("Metadata has no completed final test evaluation.")
     class_order = evaluation.get("class_order")
     if class_order is not None and class_order != list(OUTCOMES):

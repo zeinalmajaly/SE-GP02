@@ -1,7 +1,8 @@
-﻿"""Reusable Streamlit presentation helpers."""
+"""Reusable Streamlit presentation helpers."""
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import datetime
 from typing import Any
 
 import pandas as pd
@@ -94,8 +95,8 @@ def apply_theme() -> None:
         [data-testid="stMetricValue"],
         [data-testid="stMetricLabel"] *,
         [data-testid="stMetricValue"] * {
-            color: #172c4a !important;
-            -webkit-text-fill-color: #172c4a !important;
+            color: #000000 !important;
+            -webkit-text-fill-color: #000000 !important;
             opacity: 1 !important;
         }
 
@@ -150,12 +151,12 @@ def _apply_chart_contrast(fig: Any) -> None:
     fig.update_layout(
         paper_bgcolor="#ffffff",
         plot_bgcolor="#ffffff",
-        font=dict(family="Arial, sans-serif", size=13, color="#172c4a"),
-        title_font=dict(family="Arial, sans-serif", size=18, color="#172c4a"),
-        legend=dict(font=dict(color="#172c4a", size=12), title_font=dict(color="#172c4a", size=12)),
-        hoverlabel=dict(bgcolor="#ffffff", font=dict(color="#172c4a")),
+        font=dict(family="Arial, sans-serif", size=13, color="#000000"),
+        title_font=dict(family="Arial, sans-serif", size=18, color="#000000"),
+        legend=dict(font=dict(color="#000000", size=12), title_font=dict(color="#000000", size=12)),
+        hoverlabel=dict(bgcolor="#ffffff", font=dict(color="#000000")),
     )
-    fig.update_traces(textfont=dict(color="#172c4a", size=13))
+    fig.update_traces(textfont=dict(color="#000000", size=13))
 
 
 def outcome_chart(counts: Mapping[str, int]) -> None:
@@ -224,7 +225,7 @@ def outcome_bar_chart(counts: Mapping[str, int]) -> None:
         plot_bgcolor="#ffffff",
     )
     fig.update_xaxes(title_font=dict(color="#172c4a"), tickfont=dict(color="#172c4a"), linecolor="#aebdcd")
-    fig.update_yaxes(rangemode="tozero", gridcolor="#e1e8f0", title_font=dict(color="#172c4a"), tickfont=dict(color="#172c4a"), linecolor="#aebdcd")
+    fig.update_yaxes(rangemode="tozero", gridcolor="#000000", title_font=dict(color="#172c4a"), tickfont=dict(color="#172c4a"), linecolor="#000000")
     _apply_chart_contrast(fig)
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "responsive": True})
 
@@ -244,26 +245,26 @@ def decision_support_notice() -> None:
 
 
 def prediction_result(prediction: Mapping[str, Any]) -> None:
-    """Render a prediction using only fields and values returned by the API."""
+    """Render backend prediction values using the dashboard chart styling."""
     outcome = prediction.get("predicted_outcome")
     outcome = outcome.strip() if isinstance(outcome, str) and outcome.strip() else "Outcome unavailable"
-    st.markdown("#### Prediction result")
+    probabilities = prediction.get("probabilities")
+    probabilities = probabilities if isinstance(probabilities, Mapping) else {}
+    outcomes = ("Dropout", "Enrolled", "Graduate")
+
     with st.container(border=True):
-        st.markdown("**Predicted student outcome**")
+        st.caption("PREDICTED OUTCOME")
         st.subheader(outcome)
-        probabilities = prediction.get("probabilities")
-        probabilities = probabilities if isinstance(probabilities, Mapping) else {}
-        outcomes = ("Dropout", "Enrolled", "Graduate")
+        probability_cols = st.columns(3)
         valid_probabilities: list[tuple[str, float]] = []
-        columns = st.columns(3)
-        for column, name in zip(columns, outcomes):
-            value = probabilities.get(name)
+        for column, label in zip(probability_cols, outcomes):
+            value = probabilities.get(label)
             if isinstance(value, (int, float)) and not isinstance(value, bool) and pd.notna(value) and 0 <= value <= 1:
                 probability = float(value)
-                valid_probabilities.append((name, probability))
-                column.metric(name, f"{probability:.1%}")
+                valid_probabilities.append((label, probability))
+                column.metric(label, f"{probability:.1%}")
             else:
-                column.metric(name, "Not available")
+                column.metric(label, "Not available")
 
         if valid_probabilities:
             chart_data = pd.DataFrame(valid_probabilities, columns=["Outcome", "Probability"])
@@ -274,7 +275,7 @@ def prediction_result(prediction: Mapping[str, Any]) -> None:
                 color="Outcome",
                 color_discrete_map=OUTCOME_COLORS,
                 category_orders={"Outcome": list(outcomes)},
-                text=chart_data["Probability"].map(lambda value: f"{value:.1%}"),
+                text=chart_data["Probability"].map(lambda value: f"{value: .1%}"),
             )
             fig.update_traces(
                 textposition="outside",
@@ -286,17 +287,30 @@ def prediction_result(prediction: Mapping[str, Any]) -> None:
                 showlegend=False,
                 xaxis_title=None,
                 yaxis_title="Probability",
-                yaxis=dict(range=[0, 1], tickformat=".0%", gridcolor="#e1e8f0"),
-                margin=dict(t=55, b=10, l=10, r=10),
-                height=300,
+                yaxis=dict(range=[0, 1], tickformat=".0%", gridcolor="#BEBEBE", linecolor="#BEBEBE"),
+                margin=dict(t=50, b=10, l=10, r=10),
+                height=280,
             )
             _apply_chart_contrast(fig)
+            fig.update_layout(
+                font=dict(family="Arial, sans-serif", color="#000000"),
+                title_font=dict(family="Arial, sans-serif", color="#000000"),
+                hoverlabel=dict(bgcolor="#ffffff", font=dict(color="#000000")),
+            )
+            fig.update_xaxes(tickfont=dict(color="#000000"), title_font=dict(color="#000000"))
+            fig.update_yaxes(tickfont=dict(color="#000000"), title_font=dict(color="#000000"))
+            fig.update_traces(textfont=dict(color="#000000"))
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "responsive": True})
         else:
             st.info("The API response did not include valid outcome probabilities to chart.")
 
-        details = st.columns(2)
         model_version = prediction.get("model_version_id")
+        model_version = model_version.strip() if isinstance(model_version, str) and model_version.strip() else "Not available"
         generated_at = prediction.get("generated_at")
-        details[0].metric("Model version", model_version if isinstance(model_version, str) and model_version.strip() else "Not available")
-        details[1].metric("Prediction timestamp", generated_at if isinstance(generated_at, str) and generated_at.strip() else "Not available")
+        try:
+            prediction_date = datetime.fromisoformat(generated_at.replace("Z", "+00:00")).strftime("%d/%m/%Y")
+        except (AttributeError, ValueError):
+            prediction_date = "Not available"
+        details = st.columns(2)
+        details[0].caption(f"Model version: {model_version}")
+        details[1].caption(f"Prediction timestamp: {prediction_date}")

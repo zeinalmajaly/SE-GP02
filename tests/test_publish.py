@@ -73,6 +73,24 @@ def test_successful_publish_stores_required_fields(app_db: Path, tmp_path: Path)
     assert "synthetic test artifact" in row["limitations"]
 
 
+def test_publisher_accepts_training_metadata_evaluation_metrics_shape(
+    app_db: Path, tmp_path: Path
+) -> None:
+    evaluation = {
+        "class_order": list(OUTCOMES),
+        "macro_f1": 0.71,
+        "per_class_recall": {"Dropout": 0.7, "Enrolled": 0.6, "Graduate": 0.8},
+        "confusion_matrix": [[7, 2, 1], [2, 6, 2], [1, 1, 8]],
+    }
+    metadata_path = make_metadata(
+        tmp_path,
+        final_test_selected_model=None,
+        evaluation_metrics={"final_test_selected_model": evaluation},
+    )
+    with get_connection() as connection:
+        result = publish_model(metadata_path, connection)
+    assert result["macro_f1"] == pytest.approx(0.71)
+
 def test_missing_artifact_is_not_published(app_db: Path, tmp_path: Path) -> None:
     metadata_path = make_metadata(tmp_path, artifact_path=str(tmp_path / "missing.joblib"))
     with get_connection() as connection:
@@ -123,4 +141,3 @@ def test_sql_failure_rolls_back_registry_insert(app_db: Path, tmp_path: Path) ->
         with pytest.raises(PublishingError, match="rolled back"):
             publish_model(metadata_path, connection)
         assert connection.execute("SELECT count(*) FROM model_versions").fetchone()[0] == 0
-

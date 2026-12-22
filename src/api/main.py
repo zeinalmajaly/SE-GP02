@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
+from pathlib import Path
 import re
 import sqlite3
 from typing import Annotated, Any, Callable
@@ -19,7 +21,13 @@ from src.db.predictions import (
     get_prediction_explanation,
     get_student_prediction_history,
 )
-from src.ml.predictor import InvalidPredictionInputError, ModelUnavailableError, predict_student
+from src.ml.predictor import (
+    InvalidPredictionInputError,
+    ModelUnavailableError,
+    _artifact_file,
+    predict_student,
+)
+from src.ml.preprocessing import FEATURE_COLUMNS, OUTCOME_ORDER
 
 
 SESSION_HOURS = 8
@@ -79,6 +87,8 @@ class PredictionHistoryItem(BaseModel):
     override_outcome: str | None
     probabilities: dict[str, float]
     explanation_factors: list[dict[str, Any]]
+    prediction_probability: float | None = None
+    explanation_method: str | None = None
     generated_at: str
     decision_status: str
     decision_reason: str | None
@@ -96,6 +106,40 @@ class PredictionExplanation(BaseModel):
     predicted_outcome: str
     generated_at: str
     explanation_factors: list[dict[str, Any]]
+    prediction_probability: float | None = None
+    explanation_method: str | None = None
+
+
+class StudentExplanationResponse(BaseModel):
+    student_id: str
+    prediction_id: str
+    predicted_class: str
+    prediction_probability: float
+    probabilities: dict[str, float]
+    model_version_id: str
+    explanation_method: str
+    generated_at: str
+    explanation_factors: list[dict[str, Any]]
+
+
+class GlobalImportanceFeature(BaseModel):
+    rank: int
+    feature_name: str
+    mean_absolute_contribution: float
+    by_outcome: dict[str, float]
+
+
+class GlobalFeatureImportanceResponse(BaseModel):
+    model_version_id: str
+    model_artifact_sha256: str
+    method: str
+    output_space: str
+    class_order: list[str]
+    aggregation: str
+    background_id: str
+    evaluation_dataset: dict[str, Any]
+    generated_at: str
+    features: list[GlobalImportanceFeature]
 
 
 def _user_view(row: sqlite3.Row) -> UserView:
@@ -276,7 +320,20 @@ def student_prediction_history(
     ).fetchone()
     if student is None:
         raise HTTPException(status_code=404, detail="Student was not found.")
-    return [PredictionHistoryItem(**item) for item in get_student_prediction_history(connection, student_id)]
+    return [PredictionHistoryItem(**_prediction_explanation_metadata(item)) for item in get_student_prediction_history(connection, student_id)]
+
+
+def _prediction_explanation_metadata(item: dict[str, Any]) -> dict[str, Any]:
+    """Add derived explanation metadata to the persisted prediction envelope."""
+    result = dict(item)
+    predicted = result.get("predicted_outcome")
+    probabilities = result.get("probabilities", {})
+    if isinstance(predicted, str) and isinstance(probabilities, dict):
+        result["prediction_probability"] = probabilities.get(predicted)
+    factors = result.get("explanation_factors", [])
+    if isinstance(factors, list) and factors and isinstance(factors[0], dict):
+        result["explanation_method"] = factors[0].get("explanation_method")
+    return result
 
 
 @app.get("/predictions/{prediction_id}/explanation", response_model=PredictionExplanation)
@@ -289,7 +346,109 @@ def prediction_explanation(
     explanation = get_prediction_explanation(connection, prediction_id)
     if explanation is None:
         raise HTTPException(status_code=404, detail="Prediction was not found.")
-    return PredictionExplanation(**explanation)
+    return PredictionExplanation(**_prediction_explanation_metadata(explanation))
+
+
+@app.get("/students/{student_id}/explanation", response_model=StudentExplanationResponse)
+def latest_student_explanation(
+    student_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor", "Administrator"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> StudentExplanationResponse:
+    """Return the latest saved explanation; do not run a second prediction."""
+    student = connection.execute(
+        "SELECT 1 FROM students WHERE student_id = ?",
+        (student_id,),
+    ).fetchone()
+    if student is None:
+        raise HTTPException(status_code=404, detail="Student was not found.")
+    history = get_student_prediction_history(connection, student_id)
+    if not history:
+        raise HTTPException(status_code=404, detail="No saved prediction exists for this student.")
+    latest = history[0]
+    factors = latest.get("explanation_factors", [])
+    if not factors:
+        raise HTTPException(status_code=503, detail="The saved prediction has no available explanation.")
+    method = factors[0].get("explanation_method") if isinstance(factors[0], dict) else None
+    probabilities = latest.get("probabilities", {})
+    predicted_class = latest.get("predicted_outcome")
+    probability = probabilities.get(predicted_class) if isinstance(probabilities, dict) else None
+    if not isinstance(method, str) or not isinstance(probability, (float, int)):
+        raise HTTPException(status_code=503, detail="The saved explanation response is incomplete.")
+    return StudentExplanationResponse(
+        student_id=latest["student_id"],
+        prediction_id=latest["prediction_id"],
+        predicted_class=predicted_class,
+        prediction_probability=float(probability),
+        probabilities=probabilities,
+        model_version_id=latest["model_version_id"],
+        explanation_method=method,
+        generated_at=latest["generated_at"],
+        explanation_factors=factors,
+    )
+
+
+def _global_importance_json_path(connection: sqlite3.Connection, model_version_id: str) -> tuple[Path, str]:
+    """Resolve the result file only from the registered model artifact path."""
+    row = connection.execute(
+        "SELECT artifact_path FROM model_versions WHERE model_version_id = ?",
+        (model_version_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Model version was not found.")
+    artifact = _artifact_file(str(row["artifact_path"]))
+    metadata_path = artifact.parent / "metadata.json"
+    if not artifact.is_file():
+        raise HTTPException(status_code=503, detail="The registered model artifact is unavailable.")
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise HTTPException(status_code=503, detail="Registered model metadata is unavailable.") from error
+    expected_digest = metadata.get("artifact_sha256")
+    if (
+        not isinstance(metadata, dict)
+        or metadata.get("model_version_id") != model_version_id
+        or digest.lower() != str(expected_digest).lower()
+    ):
+        raise HTTPException(status_code=503, detail="Registered model version or checksum is incompatible.")
+    result_path = artifact.parent / "explainability" / "results" / "global_feature_importance.json"
+    return result_path, digest
+
+
+@app.get(
+    "/models/{model_version_id}/feature-importance",
+    response_model=GlobalFeatureImportanceResponse,
+)
+def model_global_feature_importance(
+    model_version_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor", "Administrator"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> GlobalFeatureImportanceResponse:
+    """Return the precomputed global summary bound to one registered model."""
+    result_path, artifact_digest = _global_importance_json_path(connection, model_version_id)
+    try:
+        result = json.loads(result_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise HTTPException(status_code=503, detail="Global feature importance is unavailable.") from error
+    if not isinstance(result, dict):
+        raise HTTPException(status_code=503, detail="Global feature importance has an invalid response format.")
+    result_digest = result.get("model_artifact_sha256")
+    if (
+        result.get("model_version_id") != model_version_id
+        or not isinstance(result_digest, str)
+        or result_digest.lower() != artifact_digest.lower()
+        or result.get("class_order") != list(OUTCOME_ORDER)
+        or not isinstance(result.get("features"), list)
+        or len(result["features"]) != len(FEATURE_COLUMNS)
+        or {item.get("feature_name") for item in result["features"] if isinstance(item, dict)}
+        != set(FEATURE_COLUMNS)
+    ):
+        raise HTTPException(status_code=503, detail="Global feature importance does not match this model version.")
+    try:
+        return GlobalFeatureImportanceResponse(**result)
+    except Exception as error:
+        raise HTTPException(status_code=503, detail="Global feature importance has an invalid response format.") from error
 
 
 @app.post("/students/{student_id}/predictions", response_model=CreatedPrediction, status_code=201)
@@ -311,7 +470,7 @@ def request_student_prediction(
         raise HTTPException(status_code=422, detail="This student's feature data is invalid.") from None
 
     try:
-        result = predict_student(features)
+        result = predict_student(features, student_id=student_id)
     except InvalidPredictionInputError as error:
         raise HTTPException(status_code=422, detail=str(error)) from None
     except ModelUnavailableError as error:
@@ -346,7 +505,7 @@ def request_student_prediction(
         if item["prediction_id"] == prediction_id
     )
     return CreatedPrediction(
-        **saved,
+        **_prediction_explanation_metadata(saved),
         decision_support_notice=(
             "This estimate is for human review and decision support only. "
             "It is not an automatic decision about the student."

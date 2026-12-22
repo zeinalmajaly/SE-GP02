@@ -2,7 +2,7 @@
 
 ## 1. Purpose and design boundary
 
-This document defines the architecture for adding explanations to the v0.2.0 student outcome prediction path. The selected estimator remains the registered `RandomForestClassifier` within the saved scikit-learn pipeline. Individual and global explanations use SHAP TreeExplainer as specified in the [method comparison](explainability_method_comparison.md). This is a design only: it does not implement the explainer, change the trained artifact, or retrain the model.
+This document defines the architecture for adding explanations to the v0.2.0 student outcome prediction path. The selected estimator remains the registered `RandomForestClassifier` within the saved scikit-learn pipeline. Individual and global explanations use SHAP TreeExplainer as specified in the [method comparison](explainability_method_comparison.md). The design was implemented in `src/ml/explain.py`, `src/ml/global_importance.py`, `src/ml/predictor.py` and the API; no trained artifact was changed and no retraining was performed. See the [evaluation report](explainability_evaluation.md) for test evidence and the unavailable-artifact limitation.
 
 The design keeps prediction and explanation tied to one resolved artifact version. It accepts only the 26 allowlisted model features from [`src/ml/preprocessing.py`](../src/ml/preprocessing.py), preserves the existing prediction API and saved `explanation_factors` list, and adds a versioned global feature summary. Results remain decision-support information for human review.
 
@@ -125,7 +125,7 @@ Calculate a global summary once for a model/background/reference checksum set us
 
 ## 6. API and error handling
 
-Reuse the prediction POST, student history GET, and prediction explanation GET routes. Add a read-only global summary route, accessible to Advisor and Administrator; exact route name is coordinated with the backend owner. API owns authorization, HTTP status mapping and persistence; ML owns model math and explanation schema; UI consumes API JSON only.
+The implementation reuses the prediction POST, student history GET, and prediction explanation GET routes, and adds `GET /students/{student_id}/explanation` for the latest saved explanation and `GET /models/{model_version_id}/feature-importance` for a version-bound global summary. Advisor and Administrator roles can read these routes. API owns authorization, HTTP status mapping and persistence; ML owns model math and explanation schema; UI consumes API JSON only. Request/response examples are in [`src/README.md`](../src/README.md).
 
 | Condition | Handling |
 |---|---|
@@ -152,7 +152,7 @@ Technical diagnostics must not include raw student values. User messages should 
 
 ## 8. Testing strategy
 
-The following tests are required when implementation begins; none are added or run as part of this design.
+The implementation test strategy and current evidence are in [the evaluation report](explainability_evaluation.md). Synthetic-fixture coverage exercises items 1–3 and 5–6, 8–9 below. Real artifact integration (item 4) is blocked by unavailable local files; dashboard display and performance targets remain separate integration checks.
 
 1. **Input and schema:** exact 26 columns/group counts; one row; missing/forbidden/extra columns; bad/nonfinite values; binary checks; missing values through fitted imputers.
 2. **Feature mapping:** derive names/categories from fitted `ColumnTransformer`; verify every transformed field maps exactly once, one-hot fields group correctly, and source-level signed sum handles cancellation.
@@ -168,7 +168,7 @@ The following tests are required when implementation begins; none are added or r
 
 | Owner | Responsibility and handoff |
 |---|---|
-| Member 2 — ML/Data | Own future `src/ml/explain.py`, SHAP configuration, background, preprocessor reuse, fitted-name mapping, per-class contributions, global aggregation, version checks, consistency and ML tests. Coordinate with predictor to resolve one model context. No database, HTTP or UI logic. |
+| Member 2 — ML/Data | Owns `src/ml/explain.py` and `src/ml/global_importance.py`, SHAP configuration, background compatibility, preprocessor reuse, fitted-name mapping, per-class contributions, global aggregation, version checks, consistency and ML tests. Coordinates with predictor to resolve one model context. No database, HTTP or UI logic. |
 | Member 1 — Backend/API | Preserve factor-list contract and saved retrieval; connect predictor result; validate and persist full prediction/explanation atomically; expose protected global summary; map errors and roll back. Agree exact response metadata and route. API never recomputes stored explanations. |
 | Dashboard owner | Add API client calls and render local top factors and global version-labelled summary; show loading/error states, class distinctions and disclaimer. No model loading, SHAP calculation or DB access in UI. |
 | Shared review | Agree route/schema and global cache location; review background/dependence assumption, class mapping, presentation and diagram changes. Update tests, architecture and FR-20/21 traceability as implementation is accepted. |
@@ -181,10 +181,12 @@ The following tests are required when implementation begins; none are added or r
 - Responsibilities, structures, data flow, API interaction, failure cases and version checks are explicit and match the v0.2.0 artifact/allowlist.
 - No model retraining, artifact mutation or raw UCI download in request path is introduced by this design.
 
-### Later v0.3.0 implementation
+### v0.3.0 implementation status
 
 - Individual explanations use the same resolved v0.2.0 pipeline/version and pass absolute `1e-5` probability reconstruction before atomic save.
 - Original source feature attributions are deterministic; prediction class/probabilities remain unchanged.
 - Global summary is reproducible and checksum-bound to exact model/background/reference data.
 - API/dashboard access, persistence, failures and presentation are tested; warmed prediction-plus-explanation meets five-second NFR-03.
 - Wording is understandable, non-causal and supports human review only; no automatic decisions/interventions occur.
+
+Synthetic unit and API fixture coverage passes. The two full-suite failures are existing real-model integration tests blocked by unavailable v0.2.0 metadata/artifacts. The dashboard explanation view and a real-artifact SHAP run have not been completed or verified in this checkout.

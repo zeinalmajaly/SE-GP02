@@ -27,7 +27,7 @@ def _model_features() -> dict[str, int | float]:
 
 def test_no_registered_model_raises_clear_error(prediction_database: None) -> None:
     with pytest.raises(predictor.ModelUnavailableError, match="No evaluated model"):
-        predictor.predict_student(_model_features())
+        predictor.predict_student(_model_features(), student_id="STU-TEST")
 
 
 def test_registered_project_artifact_returns_real_model_probabilities(prediction_database: None) -> None:
@@ -35,7 +35,7 @@ def test_registered_project_artifact_returns_real_model_probabilities(prediction
         published = publish_model(MODEL_METADATA, connection)
         connection.commit()
 
-    result = predictor.predict_student(_model_features())
+    result = predictor.predict_student(_model_features(), student_id="STU-TEST")
 
     assert result["model_version_id"] == published["model_version_id"] == "student-outcome-v0.2.0"
     assert result["predicted_outcome"] in {"Dropout", "Enrolled", "Graduate"}

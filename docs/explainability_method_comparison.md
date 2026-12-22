@@ -29,11 +29,11 @@ For each prediction, explain the predicted class probability separately for the 
 
 For global importance, calculate the mean absolute SHAP attribution over a documented, fixed reference cohort, separately for each class and optionally an overall ranking that averages the three class rankings/scores. State the class aggregation rule, cohort, model version, and date. Do not mix one-hot encoded columns into the user-facing feature ranking without source-feature aggregation. Use permutation importance on held-out data as an optional independent global cross-check, not as the individual explanation method.
 
-The term “exact” for Tree SHAP refers to the attribution computation under its assumptions; it does not mean that the model is correct, that the explanation uniquely captures a real-world reason, or that the model's output is a calibrated probability of a student's future. Version compatibility should be checked against the actual serialized pipeline and installed scikit-learn/SHAP releases before implementation.
+The term “exact” for Tree SHAP refers to the attribution computation under its assumptions; it does not mean that the model is correct, that the explanation uniquely captures a real-world reason, or that the model's output is a calibrated probability of a student's future. Runtime compatibility checks use the serialized pipeline and registered metadata. Real v0.2.0 artifact compatibility could not run here because its files are unavailable; synthetic pipeline compatibility is tested.
 
 ## 4. v0.3.0 implementation design
 
-This is a design contract for a future implementation. It does not change or retrain `student-outcome-v0.2.0`. The existing artifact, allowlist, prediction API, saved-factor field, and global-summary database field are the integration sources of truth.
+This is the implementation contract for v0.3.0. It does not change or retrain `student-outcome-v0.2.0`. The existing artifact, allowlist, prediction API, saved-factor field, and global-summary database field are the integration sources of truth. Implemented behavior and executed evidence are summarized in [the evaluation report](explainability_evaluation.md); real-artifact integration remains blocked while the local artifact is unavailable.
 
 ### 4.1 Explanation module responsibilities and flow
 
@@ -229,7 +229,7 @@ Do not substitute fabricated test SHAP values for a claim about the production a
 | **Dashboard — dashboard owner** | Extend API client and Streamlit components to show top five factors for a current estimate while retaining all factor records for history/detail. Add a global summary section/page that identifies active model version and distinguishes overall from class-specific ranks. | Render user-facing wording as association; retain decision-support notice; show accessible loading, unavailable and error states; no causal wording or automatic actions. |
 | **Shared review** | Members 1 and 2 and dashboard owner agree on JSON field names, global-summary route, top-five view, persistence, and error semantics before code begins. A reviewer checks the SHAP background assumptions, class mapping and interpretation text. | Update tests, architecture/sequence/class diagrams, ML documentation and FR-20/21 traceability when implementation is accepted. |
 
-The existing API already stores a factor list on `predictions`, returns it in history, and reads one saved explanation by prediction ID. The database also already has `global_feature_summary_json` on `model_versions` for initial registration; the existing v0.2.0 row remains immutable, so its generated summary uses a version/checksum-bound companion cache. The dashboard currently displays predictions/probabilities but does not yet render explanation factors or a global summary; its API client currently has no global-summary method. These are integration gaps for the working v0.3.0 increment.
+The existing API stores factor lists on `predictions`, returns them in history, and reads explanations by prediction ID. v0.3.0 also exposes a latest saved student explanation route and a version/checksum-validated global summary route. The existing v0.2.0 model row is immutable, so global output is served from a version/checksum-bound companion JSON file. The dashboard currently displays predictions/probabilities but does not render explanation factors or global importance, and its API client has no global-summary method; dashboard presentation remains a separate integration task.
 
 ## 9. Advisor support and human oversight
 

@@ -2,7 +2,7 @@
 
 ## 1. Purpose and current status
 
-This document records the implemented v0.2.0 training and serving path for a three-class academic outcome classifier. The UCI fetch/validation path, reusable preprocessing/splitting component, training and evaluation commands, immutable artifacts, SQLite registry publishing, and runtime prediction adapter are implemented. The API loads a registered artifact, verifies its metadata and checksum, and serves versioned estimates. Individual explanation generation is the v0.3.0 handoff; until the explainer returns factors, predictions store an empty explanation list. The v0.3.0 method comparison and implementation contract, including schemas, background data, aggregation, tolerance, acceptance criteria and tests, are in [the explainability method comparison](explainability_method_comparison.md). See [the evaluation report](model_evaluation.md), [the architecture](architecture.md), and [the increment plan](incremental_development_plan.md).
+This document records the implemented v0.2.0 training and serving path for a three-class academic outcome classifier and the v0.3.0 individual explanation integration. The UCI fetch/validation path, reusable preprocessing/splitting component, training and evaluation commands, immutable artifacts, SQLite registry publishing, runtime prediction adapter and SHAP explanation code are implemented. The API loads a registered artifact, verifies its metadata and checksum, and serves versioned estimates with explanation factors when the SHAP background companion is available. The v0.3.0 method comparison and design contract, including schemas, background data, global aggregation, tolerance, acceptance criteria and tests, are in [the explainability method comparison](explainability_method_comparison.md). See [the evaluation report](model_evaluation.md), [the architecture](architecture.md), and [the increment plan](incremental_development_plan.md).
 
 The estimate is decision-support information for human review. The system must not make or trigger decisions about a student, interventions, or student notifications.
 
@@ -82,6 +82,43 @@ explanation_factors                # list of structured factors; empty until v0.
 The prediction service selects a registered artifact, applies the same serialized preprocessing, filters inputs to the training feature allowlist, and returns the version ID with the estimate. The API verifies the version is registered, stores the class probabilities, timestamp and version in `predictions`, and writes the prediction audit event. In v0.3, the adapter's `explanation_factors` are stored in that same prediction row; `GET /students/{student_id}/predictions` returns the factors with each history item, and `GET /predictions/{prediction_id}/explanation` retrieves them with the matching prediction ID, student ID, outcome, model version, and timestamp. The API does not recompute an explanation during retrieval. Until the v0.3 explainer supplies factors, the list is empty. The dashboard should display the outcome, all probabilities, model version, generation time, history, and a clear decision-support notice.
 
 If the model is unavailable, unregistered, incompatible with the feature schema, or given invalid data, return an understandable error and do not persist or display a new estimate. Preserve the current `ModelUnavailableError` and `InvalidPredictionInputError` adapter behavior. Target response time is under five seconds excluding startup and initial model loading (NFR-03); measure it in the documented demonstration setup.
+
+## 9.1 Individual SHAP explanation usage (v0.3.0)
+
+The individual explainer is in `src/ml/explain.py` and is called by `src/ml/predictor.py`. Call the predictor so explanation and prediction share the same loaded model and version:
+
+```python
+from src.ml.predictor import predict_student
+
+result = predict_student(student_feature_dict, student_id="STU0001")
+print(result["predicted_outcome"])
+print(result["prediction_probability"])
+print(result["model_version_id"])
+print(result["explanation_method"])
+for factor in result["explanation_factors"][:5]:
+    print(factor["feature_name"], factor["feature_value"],
+          factor["contribution"], factor["contribution_direction"])
+```
+
+Each factor's `contribution` is a signed SHAP attribution in probability units for the predicted class. `contribution_direction` is `increases`, `decreases`, or `no_change` relative to the SHAP baseline. Wording describes model association, never cause. Factors sort by descending absolute contribution, with feature name as a deterministic tie-break. The rich explanation result includes student ID, predicted class/probability, model version, method and ranked factors; the API stores factors with the matching prediction.
+
+Install the declared `shap` dependency from `requirements.txt`. The artifact's adjacent `explainability/` directory must contain a trusted `background.joblib` with exactly 100 rows of raw allowlisted features and a `background_metadata.json` containing matching `model_version_id`, `model_artifact_sha256`, `background_sha256`, `background_id`, and ordered `feature_list`. The saved preprocessing pipeline transforms both student and background rows. Missing or mismatched model/background files make explanation generation unavailable and prevent a new prediction from being stored.
+
+`predict_student` raises `InvalidPredictionInputError` for invalid feature input or a missing student ID, and `ModelUnavailableError` when the model, background, SHAP result, schema, or reconstruction check is unavailable/incompatible. SHAP probability reconstruction must differ from the predicted-class probability by at most `1e-5` absolute error.
+
+## 9.2 Global SHAP feature importance (v0.3.0)
+
+Run the global importance export without training or changing the registered artifact:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ml.global_importance --model-version student-outcome-v0.2.0 --input data/raw/data.csv
+```
+
+The command loads the exact registered model version and checksum, validates the local UCI dataset fingerprint against model metadata, reconstructs the v0.2.0 stratified split with seed 42, and explains the 664-row held-out test feature partition without passing test labels to SHAP. The fitted preprocessing step transforms test and background rows. For each of Dropout, Enrolled and Graduate, encoded SHAP values are first summed with sign to each original source feature and row, then absolute-valued and averaged across test rows. Overall importance is the equal arithmetic mean of the three class-specific values, so class prevalence does not determine ranking.
+
+JSON, CSV and a horizontal-bar SVG chart are written under `models/<model_version_id>/explainability/results/`. Exports record model version, artifact SHA-256, dataset ID/fingerprint, held-out sample count, split, seed, feature list and background ID. The chart shows overall equal-class importance, not causal effects. No model is retrained.
+
+Global feature importance is a cohort-level summary of how this fitted model uses inputs under the selected SHAP background and interventional feature-dependence assumptions. It does not explain a particular student, indicate whether a feature raises or lowers an individual class probability, establish causation, or measure fairness. Correlated features may divide or mask importance; equal-class averages can differ from class-specific rankings; historical UCI data and class imbalance limit transfer. Excluded sensitive attributes can still have correlated proxies, and global scores can hide subgroup error differences.
 
 ## 10. Limitations
 

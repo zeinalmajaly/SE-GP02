@@ -153,7 +153,7 @@ def get_prediction_explanation(
     """Return one prediction's stored explanation with its prediction identity."""
     row = connection.execute(
         """SELECT prediction_id, student_id, model_version_id, predicted_outcome,
-                  generated_at, explanation_factors_json
+                  prob_dropout, prob_enrolled, prob_graduate, generated_at, explanation_factors_json
            FROM predictions WHERE prediction_id = ?""",
         (prediction_id,),
     ).fetchone()
@@ -163,4 +163,18 @@ def get_prediction_explanation(
     result["explanation_factors"] = _decode_explanation_factors(
         result.pop("explanation_factors_json")
     )
+    probability_key = {
+        "Dropout": "prob_dropout",
+        "Enrolled": "prob_enrolled",
+        "Graduate": "prob_graduate",
+    }.get(result["predicted_outcome"])
+    result["prediction_probability"] = result.get(probability_key) if probability_key else None
+    result["explanation_method"] = (
+        result["explanation_factors"][0].get("explanation_method")
+        if result["explanation_factors"]
+        else None
+    )
+    result.pop("prob_dropout", None)
+    result.pop("prob_enrolled", None)
+    result.pop("prob_graduate", None)
     return result

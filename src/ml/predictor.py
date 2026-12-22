@@ -12,6 +12,7 @@ import joblib
 import pandas as pd
 
 from src.db.database import PROJECT_ROOT, get_connection
+from src.ml.explain import ExplanationError, explain_prediction
 from src.ml.preprocessing import FEATURE_COLUMNS, OUTCOME_ORDER, PreprocessingError, validate_feature_frame
 
 
@@ -51,7 +52,7 @@ def _load_registered_model(version_id: str, artifact_path: str, expected_sha256:
     return model
 
 
-def _active_model() -> tuple[str, Any]:
+def _active_model() -> tuple[str, str, str, Any]:
     try:
         with get_connection() as connection:
             row = connection.execute(
@@ -82,15 +83,22 @@ def _active_model() -> tuple[str, Any]:
     if tuple(metadata.get("target_classes", ())) != tuple(OUTCOME_ORDER):
         raise ModelUnavailableError("Registered model metadata has an incompatible outcome order.")
     try:
-        return version_id, _load_registered_model(version_id, registered_path, expected_sha256)
+        return (
+            version_id,
+            str(_artifact_file(registered_path)),
+            expected_sha256,
+            _load_registered_model(version_id, registered_path, expected_sha256),
+        )
     except ModelUnavailableError:
         raise
     except Exception as error:
         raise ModelUnavailableError(f"Could not load registered model {version_id}: {error}") from error
 
 
-def predict_student(features: dict[str, Any]) -> dict[str, Any]:
-    """Return the active model's outcome and class probabilities."""
+def predict_student(features: dict[str, Any], *, student_id: str | None = None) -> dict[str, Any]:
+    """Return one versioned estimate with its matching individual explanation."""
+    if not isinstance(student_id, str) or not student_id.strip():
+        raise InvalidPredictionInputError("A student identifier is required to explain this prediction.")
     if not isinstance(features, dict) or not features:
         raise InvalidPredictionInputError("The student has no usable feature data.")
     try:
@@ -98,7 +106,7 @@ def predict_student(features: dict[str, Any]) -> dict[str, Any]:
     except (PreprocessingError, TypeError, ValueError) as error:
         raise InvalidPredictionInputError(str(error)) from error
 
-    version_id, model = _active_model()
+    version_id, artifact_path, model_sha256, model = _active_model()
     try:
         predicted = str(model.predict(validated)[0])
         raw_probabilities = model.predict_proba(validated)[0]
@@ -113,9 +121,25 @@ def predict_student(features: dict[str, Any]) -> dict[str, Any]:
     except (AttributeError, IndexError, TypeError, ValueError) as error:
         raise ModelUnavailableError(f"The registered model returned an invalid result: {error}") from error
 
+    try:
+        explanation = explain_prediction(
+            student_id=student_id,
+            features=validated,
+            model_version_id=version_id,
+            model=model,
+            predicted_outcome=predicted,
+            probabilities=probabilities,
+            artifact_path=artifact_path,
+            model_sha256=model_sha256,
+        )
+    except ExplanationError as error:
+        raise ModelUnavailableError(f"The model explanation is unavailable: {error}") from error
+
     return {
         "model_version_id": version_id,
         "predicted_outcome": predicted,
         "probabilities": probabilities,
-        "explanation_factors": [],
+        "prediction_probability": explanation["prediction_probability"],
+        "explanation_method": explanation["explanation_method"],
+        "explanation_factors": explanation["feature_contributions"],
     }

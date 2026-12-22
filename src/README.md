@@ -44,7 +44,76 @@ Signed-in Advisors and Administrators can retrieve a student's saved prediction 
 
 ## Individual explanation retrieval (v0.3.0 backend)
 
-An estimate's `explanation_factors` are saved with that prediction. The student history endpoint returns them beside each prediction. Signed-in Advisors and Administrators can also request one prediction's explanation using `GET /predictions/{prediction_id}/explanation`; the response includes the prediction ID, student ID, model version, predicted outcome, generation time, and stored factors. This endpoint reads the saved explanation and does not recompute it. Predictions without factors return an empty list until the v0.3.0 ML explainer is connected. The response is scoped to the selected saved prediction so an explanation cannot be accidentally attached to another history item.
+An estimate's `explanation_factors` are saved with that prediction. The student history endpoint returns them beside each prediction. Signed-in Advisors and Administrators can also request one prediction's explanation using `GET /predictions/{prediction_id}/explanation`; the response includes the prediction ID, student ID, model version, predicted outcome, generation time, predicted-class probability, method, and stored factors. This endpoint reads the saved explanation and does not recompute it. The v0.3.0 predictor returns ranked SHAP TreeExplainer factors with original allowlisted feature names, raw values, signed contributions and direction. Call `predict_student(features, student_id="STU0001")` from Python for an individual result. Install SHAP and provide the matching 100-row background companion under `models/<model_version_id>/explainability/`; its metadata must bind it to the model checksum and feature schema. Missing/incompatible artifacts or reconstruction error above `1e-5` prevent a new prediction from being saved. The response is scoped to the selected saved prediction so an explanation cannot be accidentally attached to another history item.
+
+The `predict_student` call returns the prediction and explanation together. It does not make a new student record or use an identity as a model feature. Use a synthetic ID in local examples. The global CLI command and its output directory are documented in [`docs/ml_documentation.md` §9.2](../docs/ml_documentation.md#92-global-shap-feature-importance). Both workflows require the exact registered model artifact; individual prediction also requires its checksum-matched background companion.
+
+### v0.3.0 explanation API endpoints
+
+All endpoints below require `Authorization: Bearer <access_token>`. Advisors and Administrators may read explanations and global importance. Existing prediction creation remains `POST /students/{student_id}/predictions`; it still owns model inference and persists the result and explanation together.
+
+#### Latest saved individual explanation
+
+```http
+GET /students/STU0001/explanation
+```
+
+This is a read-only lookup of the latest saved prediction and does not issue another prediction. An unknown student or a student with no saved prediction returns 404. If the saved prediction has no factor data, the endpoint returns 503.
+
+```json
+{
+  "student_id": "STU0001",
+  "prediction_id": "7e794669-1b14-46ab-8c3c-c2b4f5136db4",
+  "predicted_class": "Dropout",
+  "prediction_probability": 0.72,
+  "probabilities": {"Dropout": 0.72, "Enrolled": 0.18, "Graduate": 0.10},
+  "model_version_id": "student-outcome-v0.2.0",
+  "explanation_method": "SHAP TreeExplainer",
+  "generated_at": "2026-12-22T12:00:00+00:00",
+  "explanation_factors": [
+    {
+      "feature_name": "Curricular units 1st sem (approved)",
+      "feature_value": 1,
+      "contribution": 0.18,
+      "contribution_direction": "increases",
+      "explanation_method": "SHAP TreeExplainer",
+      "summary": "Associated with a higher estimated Dropout probability in this model; this is not a causal effect."
+    }
+  ]
+}
+```
+
+#### Global feature importance for one model version
+
+```http
+GET /models/student-outcome-v0.2.0/feature-importance
+```
+
+The API reads the generated `global_feature_importance.json` under the registered artifact's `explainability/results` directory and verifies model version and artifact checksum. It does not calculate SHAP values during an HTTP request. An unknown model version returns 404; missing artifact/metadata/output or a checksum/version mismatch returns 503.
+
+```json
+{
+  "model_version_id": "student-outcome-v0.2.0",
+  "model_artifact_sha256": "<64-character checksum>",
+  "method": "SHAP TreeExplainer",
+  "output_space": "probability",
+  "class_order": ["Dropout", "Enrolled", "Graduate"],
+  "aggregation": "For each class: mean absolute value across rows after signed transformed-column SHAP values are summed to each original input feature. Overall: equal arithmetic mean of the three class-specific means.",
+  "background_id": "student-outcome-v0.2.0-uci697-trainval-seed42-100-v1",
+  "evaluation_dataset": {"uci_dataset_id": 697, "records": 664, "random_seed": 42},
+  "generated_at": "2026-12-22T12:00:00+00:00",
+  "features": [
+    {
+      "rank": 1,
+      "feature_name": "Curricular units 1st sem (approved)",
+      "mean_absolute_contribution": 0.083,
+      "by_outcome": {"Dropout": 0.091, "Enrolled": 0.067, "Graduate": 0.091}
+    }
+  ]
+}
+```
+
+Values in examples are illustrative. Global values are cohort-level model importance, not causal effects or student-level recommendations. No database schema change is needed: the individual endpoint reads existing prediction rows, and global importance is read from the versioned JSON export.
 
 ## Load student records
 

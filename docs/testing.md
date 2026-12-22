@@ -8,13 +8,15 @@ Install the development and test dependencies in the project virtual environment
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-Run the full test suite:
+Run the tracked test suite (the local `models/` directory may be unavailable in a checkout):
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-**Latest full-suite run:** 60 passed on 2026-12-22. Four dependency deprecation warnings were reported; there were no failing tests.
+**Latest full-suite run:** 69 passed, 2 failed on 2026-12-22. The failures are the real v0.2.0 artifact integration tests, blocked because the local model metadata/artifacts are unavailable (`PermissionError` reading `models/student-outcome-v0.2.0/metadata.json`). Three dependency deprecation warnings were reported. See [v0.3.0 explainability evaluation](explainability_evaluation.md) for the exact command and details.
+
+**Focused explainability run:** 8 passed on 2026-12-22 (`tests/test_explainability.py`). Synthetic fixtures cover individual and global contribution behavior, probability-space additivity with `1e-5` absolute tolerance, multiclass outputs, schema mapping, model consistency, errors and deterministic repetition. A deterministic TreeExplainer test double is used; real SHAP plus the saved v0.2.0 artifact/background integration remains unverified.
 
 **Focused API/dashboard run:** 25 passed on 2026-12-22 (`tests/test_api.py tests/test_dashboard_frontend.py`), including a real-model prediction through the API, persisted history retrieval, role denial, model error handling, and the dashboard's authenticated history request.
 
@@ -27,6 +29,7 @@ The suite includes:
 - `tests/test_preprocessing.py`: target/feature selection, leakage exclusions, missing-value preprocessing, unknown categories, invalid input, and deterministic stratified splits.
 - `tests/test_evaluate.py`: fixed-order metric calculation, Dropout recall, validation reports, and machine-readable/SVG output generation.
 - `tests/test_publish.py`: registry publishing, missing artifact, invalid/incomplete metadata, duplicate version rejection, and transaction rollback using temporary SQLite databases and synthetic artifact files.
+- `tests/test_explainability.py`: synthetic student fixture tests for SHAP adapter contract, original-feature mapping, signed/ranked individual factors, same-model prediction consistency, multiclass global importance, exports, errors, additivity and reproducibility.
 
 **Focused ML test run:** 10 passed on 2026-12-19 (`tests/test_preprocessing.py tests/test_evaluate.py`).
 

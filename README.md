@@ -40,7 +40,8 @@ The proposed system components and their communication are described in [docs/ar
 | [C4 Level 1: System Context](uml/c4_context.drawio) | System boundary, user roles, and the external public dataset source. |
 | [C4 Level 2: Containers](uml/c4_container.drawio) | Dashboard, API, prediction service, database, model artifact store, and communication paths. |
 | [Use case diagram](uml/rendered/use_case_diagram.png) | User-facing functions for Advisors and Administrators. [Editable source](uml/use_case.puml). |
-| [Sequence diagrams](docs/sequence_diagrams.md) | 16 separate editable draw.io files: one per use case and one for the follow-up activity workflow. |
+| [Sequence diagrams](docs/sequence_diagrams.md) | 17 separate editable draw.io files, including the v0.3.0 prediction and explanation workflow. |
+| [Explainability components](uml/explainability_component.drawio) | Editable v0.3.0 component diagram for SHAP, model/background versioning, API and persistence. |
 | [Class diagram](uml/class_diagram.drawio) | Main domain classes and their relationships. |
 | [Entity Relationship Diagram (ERD)](uml/erd.drawio) | Proposed database entities, keys, and relationships. |
 | [Activity diagram](uml/rendered/activity_diagram.png) | Workflows such as generating predictions and recording support actions. [Editable source](uml/activity_diagram.puml). |
@@ -68,6 +69,10 @@ The project is planned in five increments: student-data dashboard, prediction se
 ### v0.1.0 backend preview
 
 The v0.1.0 backend setup, database schema, account creation, and API instructions are in [src/README.md](src/README.md). The backend provides authenticated sign-in/sign-out, student list/search/filter/profile, and outcome-summary endpoints. Dataset loading and the dashboard are also part of this increment.
+
+### v0.3.0 explainability
+
+The selected method is SHAP TreeExplainer for the registered v0.2.0 Random Forest pipeline. Individual factors explain the predicted-class probability and are stored with the matching prediction and model version. Offline global importance equally averages each class's mean absolute source-feature SHAP value. Both are decision-support information; they do not describe causal effects or make student decisions. See the [method comparison](docs/explainability_method_comparison.md), [architecture and workflows](docs/explainability_design.md), [API and run instructions](src/README.md#v030-explanation-api-endpoints), and [executed evaluation](docs/explainability_evaluation.md). The trained model and matching SHAP background must be available locally to run real artifact inference or generate global exports.
 
 ## 6. Contributions
 

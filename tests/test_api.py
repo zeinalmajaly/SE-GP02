@@ -211,6 +211,95 @@ def test_explanation_endpoint_requires_sign_in_and_returns_404_for_unknown_predi
     assert missing.status_code == 404
 
 
+def test_student_explanation_returns_latest_saved_prediction_for_advisor_and_admin(
+    api_client: TestClient,
+) -> None:
+    factors = [
+        {
+            "feature_name": "Admission grade",
+            "feature_value": 120,
+            "contribution": 0.15,
+            "contribution_direction": "increases",
+            "explanation_method": "SHAP TreeExplainer",
+            "summary": "Associated with a higher estimated Dropout probability in this model.",
+        }
+    ]
+    save_test_prediction(factors)
+    advisor = login_headers(api_client, "advisor@example.test", "advisor-pass")
+    administrator = login_headers(api_client, "admin@example.test", "admin-pass")
+
+    response = api_client.get("/students/STU001/explanation", headers=advisor)
+    admin_response = api_client.get("/students/STU001/explanation", headers=administrator)
+    invalid_student = api_client.get("/students/MISSING/explanation", headers=advisor)
+    unauthenticated = api_client.get("/students/STU001/explanation")
+
+    assert response.status_code == 200
+    assert response.json()["student_id"] == "STU001"
+    assert response.json()["predicted_class"] == "Dropout"
+    assert response.json()["prediction_probability"] == pytest.approx(0.7)
+    assert response.json()["model_version_id"] == "explanation-test-model"
+    assert response.json()["explanation_method"] == "SHAP TreeExplainer"
+    assert response.json()["explanation_factors"] == factors
+    assert admin_response.status_code == 200
+    assert invalid_student.status_code == 404
+    assert unauthenticated.status_code == 401
+
+
+def test_global_feature_importance_endpoint_returns_versioned_summary(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    result_path = tmp_path / "global_feature_importance.json"
+    model_hash = "a" * 64
+    result_path.write_text(
+        json.dumps(
+            {
+                "model_version_id": "summary-test-model",
+                "model_artifact_sha256": model_hash,
+                "method": "SHAP TreeExplainer",
+                "output_space": "probability",
+                "class_order": ["Dropout", "Enrolled", "Graduate"],
+                "aggregation": "equal class mean",
+                "background_id": "background-test",
+                "evaluation_dataset": {"records": 3, "source": "test fixture"},
+                "generated_at": "2026-12-22T00:00:00+00:00",
+                "features": [
+                    {
+                        "rank": index,
+                        "feature_name": feature_name,
+                        "mean_absolute_contribution": 0.2 / index,
+                        "by_outcome": {"Dropout": 0.2, "Enrolled": 0.1, "Graduate": 0.3},
+                    }
+                    for index, feature_name in enumerate(
+                        ["Admission grade", *(name for name in FEATURE_COLUMNS if name != "Admission grade")],
+                        start=1,
+                    )
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        api_main,
+        "_global_importance_json_path",
+        lambda _connection, _model_version: (result_path, model_hash),
+    )
+    advisor = login_headers(api_client, "advisor@example.test", "advisor-pass")
+
+    response = api_client.get("/models/summary-test-model/feature-importance", headers=advisor)
+
+    assert response.status_code == 200
+    assert response.json()["model_version_id"] == "summary-test-model"
+    assert response.json()["features"][0]["feature_name"] == "Admission grade"
+
+
+def test_global_feature_importance_endpoint_requires_authentication(
+    api_client: TestClient,
+) -> None:
+    response = api_client.get("/models/summary-test-model/feature-importance")
+
+    assert response.status_code == 401
+
+
 def register_api_test_model() -> None:
     """Register a placeholder model row; the API test replaces inference itself."""
     connection = get_connection()
@@ -237,7 +326,7 @@ def test_prediction_api_saves_model_response_and_returns_it_in_history(
         "probabilities": {"Dropout": 0.7, "Enrolled": 0.2, "Graduate": 0.1},
         "explanation_factors": factors,
     }
-    monkeypatch.setattr(api_main, "predict_student", lambda _features: result)
+    monkeypatch.setattr(api_main, "predict_student", lambda _features, *, student_id: result)
     headers = login_headers(api_client, "advisor@example.test", "advisor-pass")
 
     created = api_client.post("/students/STU001/predictions", headers=headers)
@@ -304,7 +393,7 @@ def test_prediction_api_maps_model_errors_and_saves_no_history(
     error_type: type[Exception],
     expected_status: int,
 ) -> None:
-    def fail_prediction(_features: dict[str, object]) -> dict[str, object]:
+    def fail_prediction(_features: dict[str, object], *, student_id: str) -> dict[str, object]:
         raise error_type("test prediction failure")
 
     monkeypatch.setattr(api_main, "predict_student", fail_prediction)

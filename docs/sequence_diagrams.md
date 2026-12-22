@@ -1,6 +1,6 @@
 # Sequence Diagram Index
 
-Each sequence diagram is a separate editable draw.io file in [`uml/sequences/`](../uml/sequences/). The first 15 correspond one-to-one with the use-case bubbles in [`uml/use_case.puml`](../uml/use_case.puml). The final file is a separate sequence for the follow-up workflow in [`uml/activity_diagram.puml`](../uml/activity_diagram.puml).
+Each sequence diagram is a separate editable draw.io file in [`uml/sequences/`](../uml/sequences/). The first 15 correspond one-to-one with the use-case bubbles in [`uml/use_case.puml`](../uml/use_case.puml). File 16 is the separate follow-up workflow in [`uml/activity_diagram.puml`](../uml/activity_diagram.puml); file 17 documents the v0.3.0 prediction/explanation workflow.
 
 | Use case / activity | Editable draw.io file | PNG preview | Requirement links |
 |---|---|---|---|
@@ -20,6 +20,6 @@ Each sequence diagram is a separate editable draw.io file in [`uml/sequences/`](
 | Load dataset and create synthetic identities | [`14_load_dataset_synthetic_identities.drawio`](../uml/sequences/14_load_dataset_synthetic_identities.drawio) | [Preview](../uml/rendered/14_load_dataset_synthetic_identities.png) | FR-04 |
 | Train, evaluate, and publish model | [`15_train_evaluate_publish_model.drawio`](../uml/sequences/15_train_evaluate_publish_model.drawio) | [Preview](../uml/rendered/15_train_evaluate_publish_model.png) | FR-11, FR-12 |
 | Follow-up activity workflow | [`16_follow_up_activity_workflow.drawio`](../uml/sequences/16_follow_up_activity_workflow.drawio) | [Preview](../uml/rendered/16_follow_up_activity_workflow.png) | FR-22 to FR-25 |
-| Generate prediction and explanation (v0.3.0 design) | [`17_generate_prediction_explanation.drawio`](../uml/sequences/17_generate_prediction_explanation.drawio) | Design source only | FR-13, FR-20, FR-25 |
+| Generate prediction and explanation (v0.3.0) | [`17_generate_prediction_explanation.drawio`](../uml/sequences/17_generate_prediction_explanation.drawio) | Editable source; no PNG export | FR-13, FR-20, FR-25 |
 
 The earlier [`uml/sequence_diagram.puml`](../uml/sequence_diagram.puml) is a PlantUML version of the estimate-request scenario. The separate draw.io files above are the requested deliverables.

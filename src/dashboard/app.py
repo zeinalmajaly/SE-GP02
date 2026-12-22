@@ -97,7 +97,7 @@ def remember_prediction_history(records: list[dict], user_id: int) -> None:
     cached = st.session_state.get("prediction_history_cache", {})
     next_order = st.session_state.get("prediction_history_next_order", 0)
     for prediction in records:
-        if not isinstance(prediction, dict) or prediction.get("requested_by_user_id") != user_id:
+        if not isinstance(prediction, dict):
             continue
         student_id = prediction.get("student_id")
         prediction_id = prediction.get("prediction_id")
@@ -438,6 +438,14 @@ elif page == "Student Prediction":
                     st.warning("Select a valid student record before requesting a prediction.")
                 else:
                     try:
+                        with st.spinner("Loading saved prediction history..."):
+                            saved_history = client.student_prediction_history(selected_student_id)
+                        if isinstance(saved_history, list):
+                            remember_prediction_history(list(reversed(saved_history)), st.session_state.user.get("id"))
+                    except APIError as exc:
+                        show_api_error(exc, "load this student's prediction history")
+
+                    try:
                         with st.spinner("Loading student information..."):
                             profile = client.student_profile(selected_student_id)
                         features = profile.get("features") if isinstance(profile.get("features"), dict) else {}
@@ -483,22 +491,30 @@ elif page == "Student Prediction":
                         st.info("Press Generate Prediction to request and display a prediction for this student.")
         history_title, clear_col = st.columns([4, 1])
         history_title.markdown("### Prediction History")
-        clear_history = clear_col.button(
-            "Clear history",
-            key="clear_prediction_history",
-            disabled=not any(st.session_state.get("prediction_history_cache", {}).values()),
-        )
-        if clear_history:
-            st.session_state.prediction_history_cache = {}
-            st.session_state.prediction_history_next_order = 0
-            st.session_state.pop("latest_prediction", None)
-            st.success("Current-session prediction history cleared.")
+        if selected_student_id is None:
+            clear_history = clear_col.button(
+                "Clear session history",
+                key="clear_prediction_history",
+                disabled=not any(st.session_state.get("prediction_history_cache", {}).values()),
+            )
+            if clear_history:
+                st.session_state.prediction_history_cache = {}
+                st.session_state.prediction_history_next_order = 0
+                st.session_state.pop("latest_prediction", None)
+                st.success("Current-session prediction history cleared.")
+        else:
+            clear_col.caption("Showing saved history for the selected student.")
 
         cached_history = [
             prediction
             for student_predictions in st.session_state.get("prediction_history_cache", {}).values()
             for prediction in student_predictions
         ]
+        if selected_student_id is not None:
+            cached_history = [
+                prediction for prediction in cached_history
+                if prediction.get("student_id") == selected_student_id
+            ]
         cached_history.sort(key=lambda item: item.get("_session_order", 0))
         if cached_history:
             history_rows = []
@@ -529,6 +545,9 @@ elif page == "Student Prediction":
             )
             st.table(history_style)
         else:
-            st.info("Predictions generated with Generate Prediction will appear here until the page is refreshed.")
+            if selected_student_id is not None:
+                st.info("No saved predictions are available for this student yet.")
+            else:
+                st.info("Select a student to load saved prediction history. Predictions generated this session appear here when no student is selected.")
     except APIError as exc:
         show_api_error(exc, "load students for prediction")

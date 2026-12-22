@@ -14,14 +14,16 @@ Run the full test suite:
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-**Latest recorded run:** 30 passed on 2026-12-19. Four dependency deprecation warnings were reported; there were no failing tests.
+**Latest full-suite run:** 60 passed on 2026-12-22. Four dependency deprecation warnings were reported; there were no failing tests.
+
+**Focused API/dashboard run:** 25 passed on 2026-12-22 (`tests/test_api.py tests/test_dashboard_frontend.py`), including a real-model prediction through the API, persisted history retrieval, role denial, model error handling, and the dashboard's authenticated history request.
 
 The suite includes:
 
-- `tests/test_api.py`: login validation, authentication, Advisor/Administrator permissions, logout, student search by ID and name, combined course/outcome filters, pagination, profile lookup, and outcome summary.
+- `tests/test_api.py`: login validation, authentication, Advisor/Administrator permissions, logout, student search by ID and name, combined course/outcome filters, pagination, profile lookup, outcome summary, real-model prediction persistence, prediction history retrieval, invalid/unavailable-model handling.
 - `tests/test_security.py`: password hashes verify the original password and reject an incorrect password.
 - `tests/test_load_dataset.py`: dataset validation, synthetic identities, repeat imports, and database import behavior.
-- `tests/test_dashboard_frontend.py`: authenticated frontend API calls and outcome chart data.
+- `tests/test_dashboard_frontend.py`: authenticated frontend API calls (including saved prediction history) and outcome chart data.
 - `tests/test_preprocessing.py`: target/feature selection, leakage exclusions, missing-value preprocessing, unknown categories, invalid input, and deterministic stratified splits.
 - `tests/test_evaluate.py`: fixed-order metric calculation, Dropout recall, validation reports, and machine-readable/SVG output generation.
 - `tests/test_publish.py`: registry publishing, missing artifact, invalid/incomplete metadata, duplicate version rejection, and transaction rollback using temporary SQLite databases and synthetic artifact files.

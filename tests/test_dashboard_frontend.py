@@ -34,9 +34,10 @@ def test_all_protected_api_calls_send_bearer_token(monkeypatch):
     client.outcome_summary()
     client.list_students(page=2, page_size=10, search="STU", course="171", outcome="Graduate")
     client.student_profile("STU0001")
+    client.student_prediction_history("STU0001")
     client.logout()
 
-    assert len(calls) == 5
+    assert len(calls) == 6
     assert all(call[2]["headers"]["Authorization"] == "Bearer session-token" for call in calls)
     assert calls[1][1].endswith("/dashboard/outcomes")
     assert calls[2][2]["params"] == {
@@ -47,7 +48,8 @@ def test_all_protected_api_calls_send_bearer_token(monkeypatch):
         "outcome": "Graduate",
     }
     assert calls[3][1].endswith("/students/STU0001")
-    assert calls[4][0] == "POST" and calls[4][1].endswith("/auth/logout")
+    assert calls[4][1].endswith("/students/STU0001/predictions")
+    assert calls[5][0] == "POST" and calls[5][1].endswith("/auth/logout")
 
 
 @pytest.mark.parametrize(
@@ -57,6 +59,7 @@ def test_all_protected_api_calls_send_bearer_token(monkeypatch):
         lambda client: client.outcome_summary(),
         lambda client: client.list_students(),
         lambda client: client.student_profile("STU0001"),
+        lambda client: client.student_prediction_history("STU0001"),
         lambda client: client.logout(),
     ],
 )

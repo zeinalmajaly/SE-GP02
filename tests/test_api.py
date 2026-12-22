@@ -3,13 +3,24 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from src.api import main as api_main
 from src.api.main import app
 from src.auth.security import hash_password
 from src.db.database import get_connection
+from src.db.predictions import register_model_version
+from src.ml import predictor
+from src.ml.preprocessing import FEATURE_COLUMNS, NUMERICAL_FEATURES
+from src.ml.publish import publish_model
+from src.ml.predictor import InvalidPredictionInputError, ModelUnavailableError
+
+
+MODEL_METADATA = Path(__file__).resolve().parents[1] / "models" / "student-outcome-v0.2.0" / "metadata.json"
 
 
 @pytest.fixture
@@ -135,3 +146,110 @@ def test_student_profile_and_outcome_summary(api_client: TestClient) -> None:
     assert missing_profile.status_code == 404
     assert summary.status_code == 200
     assert summary.json() == {"counts": {"Dropout": 2, "Enrolled": 1, "Graduate": 1}, "total": 4}
+
+
+def register_api_test_model() -> None:
+    """Register a placeholder model row; the API test replaces inference itself."""
+    connection = get_connection()
+    try:
+        register_model_version(
+            connection,
+            model_version_id="api-prediction-test-model",
+            artifact_path="models/not-loaded-by-api-test.joblib",
+            intended_use="Decision support for API tests",
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def test_prediction_api_saves_model_response_and_returns_it_in_history(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    register_api_test_model()
+    factors = [{"feature_name": "Curricular units 1st sem (approved)", "contribution": 0.4}]
+    result = {
+        "model_version_id": "api-prediction-test-model",
+        "predicted_outcome": "Dropout",
+        "probabilities": {"Dropout": 0.7, "Enrolled": 0.2, "Graduate": 0.1},
+        "explanation_factors": factors,
+    }
+    monkeypatch.setattr(api_main, "predict_student", lambda _features: result)
+    headers = login_headers(api_client, "advisor@example.test", "advisor-pass")
+
+    created = api_client.post("/students/STU001/predictions", headers=headers)
+    history = api_client.get("/students/STU001/predictions", headers=headers)
+
+    assert created.status_code == 201
+    saved = created.json()
+    assert saved["predicted_outcome"] == "Dropout"
+    assert saved["probabilities"] == result["probabilities"]
+    assert saved["model_version_id"] == "api-prediction-test-model"
+    assert saved["generated_at"]
+    assert saved["explanation_factors"] == factors
+    assert "not an automatic decision" in saved["decision_support_notice"]
+    assert len(history.json()) == 1
+    assert history.json()[0]["prediction_id"] == saved["prediction_id"]
+
+
+def test_prediction_api_runs_published_model_and_persists_real_result(
+    api_client: TestClient,
+) -> None:
+    features = {
+        name: 1.0 if name in NUMERICAL_FEATURES else 1
+        for name in FEATURE_COLUMNS
+    }
+    with get_connection() as connection:
+        connection.execute(
+            "UPDATE students SET features_json = ? WHERE student_id = ?",
+            (json.dumps(features), "STU001"),
+        )
+        published = publish_model(MODEL_METADATA, connection)
+    predictor._load_registered_model.cache_clear()
+    headers = login_headers(api_client, "advisor@example.test", "advisor-pass")
+
+    created = api_client.post("/students/STU001/predictions", headers=headers)
+    history = api_client.get("/students/STU001/predictions", headers=headers)
+
+    assert created.status_code == 201
+    saved = created.json()
+    assert saved["model_version_id"] == published["model_version_id"]
+    assert saved["predicted_outcome"] in {"Dropout", "Enrolled", "Graduate"}
+    assert set(saved["probabilities"]) == {"Dropout", "Enrolled", "Graduate"}
+    assert sum(saved["probabilities"].values()) == pytest.approx(1.0)
+    assert saved["generated_at"]
+    assert history.status_code == 200
+    assert history.json()[0]["prediction_id"] == saved["prediction_id"]
+    predictor._load_registered_model.cache_clear()
+
+
+def test_administrator_cannot_request_a_prediction(api_client: TestClient) -> None:
+    headers = login_headers(api_client, "admin@example.test", "admin-pass")
+
+    response = api_client.post("/students/STU001/predictions", headers=headers)
+
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("error_type", "expected_status"),
+    [(InvalidPredictionInputError, 422), (ModelUnavailableError, 503)],
+)
+def test_prediction_api_maps_model_errors_and_saves_no_history(
+    api_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    error_type: type[Exception],
+    expected_status: int,
+) -> None:
+    def fail_prediction(_features: dict[str, object]) -> dict[str, object]:
+        raise error_type("test prediction failure")
+
+    monkeypatch.setattr(api_main, "predict_student", fail_prediction)
+    headers = login_headers(api_client, "advisor@example.test", "advisor-pass")
+
+    response = api_client.post("/students/STU001/predictions", headers=headers)
+    history = api_client.get("/students/STU001/predictions", headers=headers)
+
+    assert response.status_code == expected_status
+    assert history.status_code == 200
+    assert history.json() == []

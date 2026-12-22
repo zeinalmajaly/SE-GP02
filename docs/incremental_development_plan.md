@@ -104,7 +104,7 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 
 - **Main question:** Where does explanation logic live, and how is it worded so it is not read as causation?
 - **Tools:** draw.io or PlantUML.
-- **Deliverables:** updated sequence and class diagrams, chosen explanation method (SHAP or feature importance) and its justification in `ml_documentation.md`.
+- **Deliverables:** updated sequence and class diagrams, chosen explanation method and its justification in `ml_documentation.md`, plus the v0.3.0 schemas, background/reference cohort, validation rules and cross-layer integration design in [the explainability method comparison](explainability_method_comparison.md).
 - **Acceptance criteria:** the explanation call is in the sequence diagram, the explainer class and its relation to the model are in the class diagram, and the wording rule from NFR-09 is stated.
 
 ### v0.3.0: Contributing factors and global summary

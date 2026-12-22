@@ -24,13 +24,14 @@ The UCI dataset is a model-development source, not an online dependency of the r
 | Web dashboard (frontend) | Presents student lists/details, estimates, explanations, cohort reports, model limitations, and the decision-support notice. Collects Advisor and Administrator actions. | Streamlit with Python |
 | Application API (backend) | Accepts dashboard requests, validates input, applies the prototype's role checks, coordinates database access and prediction requests, and returns results. | FastAPI with Python; HTTP/JSON (v0.1.0 backend implemented) |
 | Prediction service | Prepares validated model features, loads the selected evaluated model, predicts one of the three outcome classes, and returns explanation information. | Python and scikit-learn; joblib for model serialization |
+| Explanation module (v0.3.0 design) | Reuses the fitted model preprocessing pipeline and Random Forest to create SHAP TreeExplainer individual probability attributions and a versioned global summary; validates consistency with the prediction. | Python, SHAP, scikit-learn |
 | Application database | Stores synthetic/demo records, demo user/role information, login sessions, prediction history, follow-up actions, and audit events. | SQLite for the local demonstration (v0.1.0 backend implemented); PostgreSQL could be considered if the deployment needs a shared hosted database. |
 | Model artifact store | Holds the evaluated model file and metadata such as its version and evaluation summary. | Versioned joblib files in the project workspace or a release artifact. |
 | Model preparation | Downloads/reads the UCI *Predict Students' Dropout and Academic Success* dataset, prepares training data, trains and evaluates candidates, and publishes an approved artifact. | UCI dataset, Python, pandas, scikit-learn, and joblib |
 
 The v0.1.0 backend currently uses Python, FastAPI, and SQLite. Streamlit, scikit-learn, and joblib remain proposed for later increments and should be confirmed by the team before those components are built. If the team changes a technology, update this table and the diagrams together.
 
-The v0.2.0 ML design is documented in [docs/ml_documentation.md](ml_documentation.md). It defines an end-of-first-semester prediction landmark and an explicit feature allowlist. UCI fetch/validation, reusable preprocessing/splitting, model training/evaluation, immutable artifact creation, and explicit SQLite registration are implemented. The offline pipeline reads the UCI dataset independently of the demo student database. At runtime the existing API route obtains stored student features and calls `predict_student(features)`; artifact loading and inference have not yet been connected, so the prediction route remains unavailable without a serving model. When implemented, the service selects the registered row with newest `published_at` (version ID breaks ties), while every prediction stores the exact version ID in the existing foreign key. The intended adapter response remains the registered model version, one of the three outcomes, and all class probabilities.
+The v0.2.0 ML design and implementation are documented in [docs/ml_documentation.md](ml_documentation.md). It defines an end-of-first-semester prediction landmark and explicit feature allowlist. UCI fetch/validation, preprocessing, model training/evaluation, immutable artifact creation, explicit SQLite registration and runtime inference are implemented. The offline pipeline reads UCI independently of the demo student database. At runtime the API calls `predict_student(features)`; the predictor selects the registered row with newest `published_at` (version ID breaks ties), verifies its artifact, and returns outcome, probabilities and model version. Every prediction stores the exact version ID. The v0.3.0 explanation module design is in [docs/explainability_design.md](explainability_design.md).
 
 ## 4. Component details
 
@@ -65,7 +66,7 @@ Each saved prediction should retain the model version used so that the result ca
 
 The prediction record keeps the original predicted outcome if an Advisor overrides or dismisses it. An override stores the replacement outcome and reason; the action is also recorded in the audit history. Follow-up notes are stored as history entries so later notes do not replace earlier ones. Model information includes intended use, limitations, macro-F1, per-class recall, a confusion matrix, and the global feature summary required for review.
 
-The precise explanation method depends on the model selected and should be documented with the model evaluation. The architecture requires the service to return explanation information but does not prescribe an explanation algorithm.
+For the selected v0.2.0 Random Forest pipeline, the v0.3.0 design recommends SHAP TreeExplainer for class-probability attributions, with a fixed versioned background dataset and source-feature grouping. The implementation contract, including background provenance, JSON schemas, reconstruction tolerance, global-summary aggregation and responsibilities, is documented in [the explainability method comparison](explainability_method_comparison.md). This is a design decision; the explanation module has not yet been implemented.
 
 ### 4.5 Model preparation and public data
 
@@ -100,6 +101,8 @@ The Data/ML Engineer uses the public UCI dataset to prepare features and train/e
 
 - [C4 Level 1 — System Context](../uml/c4_context.drawio) shows the system, its user roles, and its relationship to the public UCI dataset.
 - [C4 Level 2 — Containers](../uml/c4_container.drawio) shows the dashboard, API, prediction service, application database, model artifact store, and their communication paths.
+- [v0.3.0 Explainability Components](../uml/explainability_component.drawio) expands the prediction service with the SHAP explainer, versioned background and summary cache.
+- [v0.3.0 Prediction and Explanation Sequence](../uml/sequences/17_generate_prediction_explanation.drawio) details the explanation call and consistency/error paths.
 
 Open either `.drawio` file with [diagrams.net](https://app.diagrams.net/) to view or edit it. In C4, a **container** is a major application or data store; it does not necessarily mean a Docker container. The diagrams show logical boundaries, not a requirement to deploy each box as a separate server.
 

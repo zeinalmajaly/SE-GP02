@@ -13,7 +13,7 @@ from src.api import main as api_main
 from src.api.main import app
 from src.auth.security import hash_password
 from src.db.database import get_connection
-from src.db.predictions import register_model_version
+from src.db.predictions import create_prediction, register_model_version
 from src.ml import predictor
 from src.ml.preprocessing import FEATURE_COLUMNS, NUMERICAL_FEATURES
 from src.ml.publish import publish_model
@@ -146,6 +146,69 @@ def test_student_profile_and_outcome_summary(api_client: TestClient) -> None:
     assert missing_profile.status_code == 404
     assert summary.status_code == 200
     assert summary.json() == {"counts": {"Dropout": 2, "Enrolled": 1, "Graduate": 1}, "total": 4}
+
+
+def save_test_prediction(explanation_factors: list[dict[str, object]]) -> str:
+    """Create a prediction with stored factors in the isolated API test database."""
+    connection = get_connection()
+    try:
+        register_model_version(
+            connection,
+            model_version_id="explanation-test-model",
+            artifact_path="models/not-loaded-by-explanation-route.joblib",
+            intended_use="Decision support for API tests",
+            published_at="2026-01-01T00:00:00+00:00",
+        )
+        prediction_id = create_prediction(
+            connection,
+            student_id="STU001",
+            requested_by_user_id=1,
+            model_version_id="explanation-test-model",
+            predicted_outcome="Dropout",
+            probabilities={"Dropout": 0.7, "Enrolled": 0.2, "Graduate": 0.1},
+            explanation_factors=explanation_factors,
+        )
+        connection.commit()
+        return prediction_id
+    finally:
+        connection.close()
+
+
+def test_saved_explanation_is_retrievable_and_matches_prediction_history(
+    api_client: TestClient,
+) -> None:
+    factors = [
+        {
+            "feature_name": "Curricular units 1st sem (approved)",
+            "feature_value": "2",
+            "contribution": 0.42,
+            "summary": "Associated with the estimated Dropout outcome.",
+        }
+    ]
+    prediction_id = save_test_prediction(factors)
+    headers = login_headers(api_client, "advisor@example.test", "advisor-pass")
+
+    explanation = api_client.get(f"/predictions/{prediction_id}/explanation", headers=headers)
+    history = api_client.get("/students/STU001/predictions", headers=headers)
+
+    assert explanation.status_code == 200
+    assert explanation.json()["prediction_id"] == prediction_id
+    assert explanation.json()["student_id"] == "STU001"
+    assert explanation.json()["model_version_id"] == "explanation-test-model"
+    assert explanation.json()["explanation_factors"] == factors
+    matching_history = next(item for item in history.json() if item["prediction_id"] == prediction_id)
+    assert matching_history["explanation_factors"] == explanation.json()["explanation_factors"]
+
+
+def test_explanation_endpoint_requires_sign_in_and_returns_404_for_unknown_prediction(
+    api_client: TestClient,
+) -> None:
+    unauthorized = api_client.get("/predictions/unknown-prediction/explanation")
+    headers = login_headers(api_client, "admin@example.test", "admin-pass")
+    missing = api_client.get("/predictions/unknown-prediction/explanation", headers=headers)
+
+    assert unauthorized.status_code == 401
+    assert missing.status_code == 404
 
 
 def register_api_test_model() -> None:

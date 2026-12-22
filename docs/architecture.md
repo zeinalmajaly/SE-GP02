@@ -85,6 +85,7 @@ The Data/ML Engineer uses the public UCI dataset to prepare features and train/e
 ### 5.2 Other application actions
 
 - Student-record views, follow-up actions, report queries, and audit-history queries flow from the dashboard through the API to the Application Database.
+- Prediction history and an individual explanation are read from the saved prediction record. Explanation retrieval uses that record's prediction ID and does not rerun the explanation method.
 - Saving a follow-up action writes the action and a corresponding audit event. The system records what the Advisor chose to do; it does not automatically initiate that action.
 - Administrators request reports and audit information through the dashboard and API. Export/report data is limited to the synthetic/demo project data.
 

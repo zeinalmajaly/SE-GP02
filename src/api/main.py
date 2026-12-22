@@ -14,7 +14,11 @@ from pydantic import BaseModel, Field
 
 from src.auth.security import hash_password, hash_session_token, new_session_token, verify_password
 from src.db.database import database_connection, initialize_database
-from src.db.predictions import create_prediction, get_student_prediction_history
+from src.db.predictions import (
+    create_prediction,
+    get_prediction_explanation,
+    get_student_prediction_history,
+)
 from src.ml.predictor import InvalidPredictionInputError, ModelUnavailableError, predict_student
 
 
@@ -83,6 +87,15 @@ class PredictionHistoryItem(BaseModel):
 
 class CreatedPrediction(PredictionHistoryItem):
     decision_support_notice: str
+
+
+class PredictionExplanation(BaseModel):
+    prediction_id: str
+    student_id: str
+    model_version_id: str
+    predicted_outcome: str
+    generated_at: str
+    explanation_factors: list[dict[str, Any]]
 
 
 def _user_view(row: sqlite3.Row) -> UserView:
@@ -264,6 +277,19 @@ def student_prediction_history(
     if student is None:
         raise HTTPException(status_code=404, detail="Student was not found.")
     return [PredictionHistoryItem(**item) for item in get_student_prediction_history(connection, student_id)]
+
+
+@app.get("/predictions/{prediction_id}/explanation", response_model=PredictionExplanation)
+def prediction_explanation(
+    prediction_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor", "Administrator"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> PredictionExplanation:
+    """Return the explanation saved with one prediction, without recomputing it."""
+    explanation = get_prediction_explanation(connection, prediction_id)
+    if explanation is None:
+        raise HTTPException(status_code=404, detail="Prediction was not found.")
+    return PredictionExplanation(**explanation)
 
 
 @app.post("/students/{student_id}/predictions", response_model=CreatedPrediction, status_code=201)

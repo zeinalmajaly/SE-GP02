@@ -42,6 +42,10 @@ Open `http://127.0.0.1:8000/docs` for the interactive API page. Sign in at `POST
 
 Signed-in Advisors and Administrators can retrieve a student's saved prediction history from `GET /students/{student_id}/predictions`. The Student Prediction dashboard loads that saved history for the selected student. Advisors request a new estimate using `POST /students/{student_id}/predictions`. The API reads that student's stored feature data, calls the model adapter in `src/ml/predictor.py`, checks the model version and all three probabilities, saves the result, and writes an audit event. If no usable evaluated model is registered in the local database, the request returns `503 Service Unavailable` and saves nothing; it never returns a placeholder estimate. Register the checked-in model artifact locally with the publish command documented below. The adapter contract expects `model_version_id`, `predicted_outcome`, `probabilities` (`Dropout`, `Enrolled`, `Graduate`), and optional `explanation_factors`.
 
+## Individual explanation retrieval (v0.3.0 backend)
+
+An estimate's `explanation_factors` are saved with that prediction. The student history endpoint returns them beside each prediction. Signed-in Advisors and Administrators can also request one prediction's explanation using `GET /predictions/{prediction_id}/explanation`; the response includes the prediction ID, student ID, model version, predicted outcome, generation time, and stored factors. This endpoint reads the saved explanation and does not recompute it. Predictions without factors return an empty list until the v0.3.0 ML explainer is connected. The response is scoped to the selected saved prediction so an explanation cannot be accidentally attached to another history item.
+
 ## Load student records
 
 Download UCI's `data.csv` from the link in [data/README.md](../data/README.md) and save it as `data/raw/data.csv`. Then run:

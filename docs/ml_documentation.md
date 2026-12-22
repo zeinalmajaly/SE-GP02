@@ -2,7 +2,7 @@
 
 ## 1. Purpose and current status
 
-This document defines the v0.2.0 design for training and serving a three-class academic outcome classifier. The UCI fetch/validation path, reusable preprocessing/splitting component, training and evaluation commands, immutable artifacts, and explicit SQLite registry publishing are implemented. A local artifact has been trained, evaluated, and registered. The runtime prediction adapter is still not connected to artifact loading/inference; the API therefore does not yet serve these estimates. See [the evaluation report](model_evaluation.md), [the architecture](architecture.md), and [the increment plan](incremental_development_plan.md).
+This document records the implemented v0.2.0 training and serving path for a three-class academic outcome classifier. The UCI fetch/validation path, reusable preprocessing/splitting component, training and evaluation commands, immutable artifacts, SQLite registry publishing, and runtime prediction adapter are implemented. The API loads a registered artifact, verifies its metadata and checksum, and serves versioned estimates. Individual explanation generation is the v0.3.0 handoff; until the explainer returns factors, predictions store an empty explanation list. See [the evaluation report](model_evaluation.md), [the architecture](architecture.md), and [the increment plan](incremental_development_plan.md).
 
 The estimate is decision-support information for human review. The system must not make or trigger decisions about a student, interventions, or student notifications.
 
@@ -76,10 +76,10 @@ At runtime, `POST /students/{student_id}/predictions` remains the Advisor-facing
 model_version_id
 predicted_outcome                 # Dropout | Enrolled | Graduate
 probabilities                     # all three named classes, sum to 1
-explanation_factors                # optional list; explanations are a later increment
+explanation_factors                # list of structured factors; empty until v0.3 explainer is connected
 ```
 
-The prediction service selects a registered artifact, applies the same serialized preprocessing, filters inputs to the training feature allowlist, and returns the version ID with the estimate. The API verifies the version is registered, stores the class probabilities, timestamp and version in `predictions`, and writes the prediction audit event. The dashboard should display the outcome, all probabilities, model version, generation time, history, and a clear decision-support notice.
+The prediction service selects a registered artifact, applies the same serialized preprocessing, filters inputs to the training feature allowlist, and returns the version ID with the estimate. The API verifies the version is registered, stores the class probabilities, timestamp and version in `predictions`, and writes the prediction audit event. In v0.3, the adapter's `explanation_factors` are stored in that same prediction row; `GET /students/{student_id}/predictions` returns the factors with each history item, and `GET /predictions/{prediction_id}/explanation` retrieves them with the matching prediction ID, student ID, outcome, model version, and timestamp. The API does not recompute an explanation during retrieval. Until the v0.3 explainer supplies factors, the list is empty. The dashboard should display the outcome, all probabilities, model version, generation time, history, and a clear decision-support notice.
 
 If the model is unavailable, unregistered, incompatible with the feature schema, or given invalid data, return an understandable error and do not persist or display a new estimate. Preserve the current `ModelUnavailableError` and `InvalidPredictionInputError` adapter behavior. Target response time is under five seconds excluding startup and initial model loading (NFR-03); measure it in the documented demonstration setup.
 

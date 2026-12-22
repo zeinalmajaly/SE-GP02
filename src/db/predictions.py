@@ -13,6 +13,17 @@ from typing import Any
 OUTCOMES = ("Dropout", "Enrolled", "Graduate")
 
 
+def _decode_explanation_factors(serialized: str) -> list[dict[str, Any]]:
+    """Decode the stored structured factors, treating invalid JSON as unavailable."""
+    try:
+        value = json.loads(serialized)
+    except (TypeError, json.JSONDecodeError):
+        return []
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
+
+
 def register_model_version(
     connection: sqlite3.Connection,
     *,
@@ -128,9 +139,28 @@ def get_student_prediction_history(
             "Enrolled": item.pop("prob_enrolled"),
             "Graduate": item.pop("prob_graduate"),
         }
-        try:
-            item["explanation_factors"] = json.loads(item.pop("explanation_factors_json"))
-        except (TypeError, json.JSONDecodeError):
-            item["explanation_factors"] = []
+        item["explanation_factors"] = _decode_explanation_factors(
+            item.pop("explanation_factors_json")
+        )
         history.append(item)
     return history
+
+
+def get_prediction_explanation(
+    connection: sqlite3.Connection,
+    prediction_id: str,
+) -> dict[str, Any] | None:
+    """Return one prediction's stored explanation with its prediction identity."""
+    row = connection.execute(
+        """SELECT prediction_id, student_id, model_version_id, predicted_outcome,
+                  generated_at, explanation_factors_json
+           FROM predictions WHERE prediction_id = ?""",
+        (prediction_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    result = dict(row)
+    result["explanation_factors"] = _decode_explanation_factors(
+        result.pop("explanation_factors_json")
+    )
+    return result

@@ -20,7 +20,7 @@ Run the full test suite:
 
 The suite includes:
 
-- `tests/test_api.py`: login validation, authentication, Advisor/Administrator permissions, logout, student search by ID and name, combined course/outcome filters, pagination, profile lookup, outcome summary, real-model prediction persistence, prediction history retrieval, invalid/unavailable-model handling.
+- `tests/test_api.py`: login validation, authentication, Advisor/Administrator permissions, logout, student search by ID and name, combined course/outcome filters, pagination, profile lookup, outcome summary, real-model prediction persistence, prediction history retrieval, invalid/unavailable-model handling, and explanation retrieval by prediction ID.
 - `tests/test_security.py`: password hashes verify the original password and reject an incorrect password.
 - `tests/test_load_dataset.py`: dataset validation, synthetic identities, repeat imports, and database import behavior.
 - `tests/test_dashboard_frontend.py`: authenticated frontend API calls (including saved prediction history) and outcome chart data.

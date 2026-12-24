@@ -77,7 +77,7 @@
             <mxPoint x="666" y="302" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label1" value="Submit prediction request" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label1" value="POST /students/{student_id}/predictions" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="405" y="278" width="254" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg2" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -180,7 +180,7 @@
             <mxPoint x="398" y="984" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label12" value="Return saved estimate" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label12" value="HTTP 201 - Return saved estimate and prediction ID" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="405" y="960" width="254" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg13" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;" parent="1" edge="1">
@@ -192,7 +192,7 @@
         <mxCell id="label13" value="Display result and decision-support notice" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="137" y="1022" width="254" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="At the end-of-first-semester prediction landmark, exclude second-semester fields, sensitive attributes, identifiers, and Target. Alternate flows: denied access, invalid/incompatible input, or unavailable model returns an error; no new estimate or audit success event is saved." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
+        <mxCell id="note" value="At the end-of-first-semester prediction landmark, exclude second-semester fields, sensitive attributes, identifiers, and Target. Error responses include 401, 403, 404, 422 and 503. Model or SHAP failure returns 503. Failed requests preserve existing prediction history." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
           <mxGeometry x="110" y="1140" width="1380" height="64" as="geometry" />
         </mxCell>
       </root>

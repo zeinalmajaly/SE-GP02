@@ -1,7 +1,7 @@
 ﻿"""Focused tests for authenticated frontend API calls and outcome charts."""
 from __future__ import annotations
 
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -35,9 +35,10 @@ def test_all_protected_api_calls_send_bearer_token(monkeypatch):
     client.list_students(page=2, page_size=10, search="STU", course="171", outcome="Graduate")
     client.student_profile("STU0001")
     client.student_prediction_history("STU0001")
+    client.global_feature_importance("student-outcome-v0.2.0")
     client.logout()
 
-    assert len(calls) == 6
+    assert len(calls) == 7
     assert all(call[2]["headers"]["Authorization"] == "Bearer session-token" for call in calls)
     assert calls[1][1].endswith("/dashboard/outcomes")
     assert calls[2][2]["params"] == {
@@ -49,7 +50,8 @@ def test_all_protected_api_calls_send_bearer_token(monkeypatch):
     }
     assert calls[3][1].endswith("/students/STU0001")
     assert calls[4][1].endswith("/students/STU0001/predictions")
-    assert calls[5][0] == "POST" and calls[5][1].endswith("/auth/logout")
+    assert calls[5][0] == "GET" and calls[5][1].endswith("/models/student-outcome-v0.2.0/feature-importance")
+    assert calls[6][0] == "POST" and calls[6][1].endswith("/auth/logout")
 
 
 @pytest.mark.parametrize(
@@ -60,6 +62,7 @@ def test_all_protected_api_calls_send_bearer_token(monkeypatch):
         lambda client: client.list_students(),
         lambda client: client.student_profile("STU0001"),
         lambda client: client.student_prediction_history("STU0001"),
+        lambda client: client.global_feature_importance("student-outcome-v0.2.0"),
         lambda client: client.logout(),
     ],
 )
@@ -97,3 +100,79 @@ def test_outcome_charts_use_real_counts_and_show_percentages(monkeypatch):
     assert sum(int(value) for trace in bars.data for value in trace.y) == 10
     assert all("Share:" in trace.hovertemplate for trace in bars.data)
     assert bar_kwargs["config"]["responsive"] is True
+
+
+def test_global_importance_chart_sorts_features_and_uses_requested_axis_label(monkeypatch):
+    rendered = []
+    monkeypatch.setattr(components.st, "plotly_chart", lambda figure, **kwargs: rendered.append((figure, kwargs)))
+    components.global_feature_importance_chart({
+        "features": [
+            {"feature_name": "Lower importance", "mean_absolute_contribution": 0.02},
+            {"feature_name": "Highest importance", "mean_absolute_contribution": 0.12},
+        ]
+    })
+
+    figure, options = rendered[0]
+    assert list(figure.data[0].y) == ["Highest importance", "Lower importance"]
+    assert list(figure.data[0].x) == [0.12, 0.02]
+    assert figure.layout.title.text == "Global Feature Importance"
+    assert figure.layout.xaxis.title.text == "Overall Model Importance (average contribution score)"
+    assert options["config"]["responsive"] is True
+
+
+def test_global_importance_chart_handles_unavailable_data(monkeypatch):
+    messages = []
+    monkeypatch.setattr(components.st, "info", messages.append)
+    components.global_feature_importance_chart({"features": []})
+    assert messages == ["Global feature importance is not available for this model yet."]
+
+
+def test_prediction_explanation_uses_plain_language_groups_and_sorted_factors(monkeypatch):
+    headings = []
+    captions = []
+    infos = []
+    columns = []
+    monkeypatch.setattr(components.st, "markdown", headings.append)
+    monkeypatch.setattr(components.st, "caption", captions.append)
+    monkeypatch.setattr(components.st, "info", infos.append)
+    monkeypatch.setattr(components.st, "container", lambda **kwargs: MagicMock())
+
+    def make_columns(spec):
+        count = len(spec) if isinstance(spec, (list, tuple)) else spec
+        created = [Mock() for _ in range(count)]
+        columns.extend(created)
+        return created
+
+    monkeypatch.setattr(components.st, "columns", make_columns)
+
+    components.prediction_explanation({
+        "explanation_factors": [
+            {"feature_name": "Smaller increase", "feature_value": 2, "contribution": 0.1},
+            {"feature_name": "Decrease", "feature_value": 3, "contribution": -0.5},
+            {"feature_name": "Larger increase", "feature_value": 4, "contribution": 0.2},
+            {"feature_name": "No change", "feature_value": 0, "contribution": 0.0},
+        ]
+    })
+
+    assert "### Why This Prediction?" in headings
+    assert "#### Model Explanation" in headings
+    assert "#### Factors Increasing the Predicted Probability" in headings
+    assert "#### Factors Decreasing the Predicted Probability" in headings
+    feature_labels = [column.markdown.call_args.args[0] for column in columns if column.markdown.called]
+    assert feature_labels == ["**Larger increase**", "**Smaller increase**", "**Decrease**", "**No change**"]
+    assert any("SHAP background baseline" in caption for caption in captions)
+    assert any("Neither explanation proves" in caption for caption in captions)
+    assert all(column.metric.call_args.args[0] == "SHAP Contribution" for column in columns if column.metric.called)
+    assert any(column.caption.call_args.args[0].startswith("Feature Value:") for column in columns if column.caption.called)
+    assert any(column.success.called for column in columns)
+    assert any(column.error.called for column in columns)
+    assert not infos
+
+
+def test_prediction_explanation_handles_missing_factors(monkeypatch):
+    messages = []
+    monkeypatch.setattr(components.st, "info", messages.append)
+    monkeypatch.setattr(components.st, "markdown", Mock())
+    monkeypatch.setattr(components.st, "caption", Mock())
+    components.prediction_explanation({"explanation_factors": []})
+    assert messages == ["An explanation is not available for this prediction yet."]

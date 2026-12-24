@@ -8,10 +8,12 @@ from src.dashboard.api_client import APIClient, APIError, DEFAULT_API_BASE_URL
 from src.dashboard.components import (
     apply_theme,
     decision_support_notice,
+    global_feature_importance_chart,
     kpi_cards,
     outcome_bar_chart,
     outcome_chart,
     page_heading,
+    prediction_explanation,
     prediction_result,
 )
 
@@ -219,6 +221,24 @@ if page == "Dashboard":
         counts = summary.get("counts", {})
         total = int(summary.get("total", 0))
         kpi_cards(total, counts)
+
+        st.markdown("### Global Feature Importance")
+        st.caption(
+            "These values show which features influence the model overall, not causes of student outcomes."
+        )
+        try:
+            with st.spinner("Loading global feature importance…"):
+                importance = client.global_feature_importance("student-outcome-v0.2.0")
+            model_version = importance.get("model_version_id", "Not available")
+            st.caption(f"Model version: {model_version}")
+            st.markdown("#### Most Influential Features")
+            global_feature_importance_chart(importance)
+        except APIError as exc:
+            if exc.status_code == 401:
+                show_api_error(exc, "load global feature importance")
+            else:
+                st.info("Global feature importance is currently unavailable for this model.")
+
         st.markdown("### Student outcomes")
         donut_col, bar_col = st.columns(2)
         with donut_col:
@@ -485,6 +505,7 @@ elif page == "Student Prediction":
                     latest_prediction = st.session_state.get("latest_prediction")
                     if latest_prediction and latest_prediction.get("student_id") == selected_student_id:
                         prediction_result(latest_prediction)
+                        prediction_explanation(latest_prediction)
                         if latest_prediction.get("decision_support_notice"):
                             st.caption(latest_prediction["decision_support_notice"])
                     else:

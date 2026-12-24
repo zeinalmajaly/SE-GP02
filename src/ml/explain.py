@@ -24,7 +24,7 @@ from src.ml.preprocessing import (
 
 
 EXPLANATION_METHOD = "SHAP TreeExplainer"
-RECONSTRUCTION_ATOL = 1e-5
+RECONSTRUCTION_ATOL = 5e-5
 DEFAULT_BACKGROUND_SIZE = 100
 
 

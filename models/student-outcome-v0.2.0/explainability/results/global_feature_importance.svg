@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="858" viewBox="0 0 1200 858">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="370" y="32" font-family="Arial" font-size="20" font-weight="bold">
+Global Feature Importance — student-outcome-v0.2.0</text>
+<text x="370" y="58" font-family="Arial" font-size="12">Mean absolute SHAP contribution (probability units; equal-class overall)</text>
+<text x="358" y="107" text-anchor="end" font-family="Arial" font-size="12">1. Curricular units 1st sem (approved)</text>
+<rect x="370" y="93" width="750.000" height="18" fill="#3977b8"/>
+<text x="1128.000" y="107" font-family="Arial" font-size="11">0.072909</text>
+<text x="358" y="135" text-anchor="end" font-family="Arial" font-size="12">2. Curricular units 1st sem (grade)</text>
+<rect x="370" y="121" width="422.804" height="18" fill="#3977b8"/>
+<text x="800.804" y="135" font-family="Arial" font-size="11">0.041101</text>
+<text x="358" y="163" text-anchor="end" font-family="Arial" font-size="12">3. Tuition fees up to date</text>
+<rect x="370" y="149" width="393.776" height="18" fill="#3977b8"/>
+<text x="771.776" y="163" font-family="Arial" font-size="11">0.038280</text>
+<text x="358" y="191" text-anchor="end" font-family="Arial" font-size="12">4. Scholarship holder</text>
+<rect x="370" y="177" width="269.781" height="18" fill="#3977b8"/>
+<text x="647.781" y="191" font-family="Arial" font-size="11">0.026226</text>
+<text x="358" y="219" text-anchor="end" font-family="Arial" font-size="12">5. Curricular units 1st sem (evaluations)</text>
+<rect x="370" y="205" width="252.641" height="18" fill="#3977b8"/>
+<text x="630.641" y="219" font-family="Arial" font-size="11">0.024560</text>
+<text x="358" y="247" text-anchor="end" font-family="Arial" font-size="12">6. Application mode</text>
+<rect x="370" y="233" width="191.065" height="18" fill="#3977b8"/>
+<text x="569.065" y="247" font-family="Arial" font-size="11">0.018574</text>
+<text x="358" y="275" text-anchor="end" font-family="Arial" font-size="12">7. Course</text>
+<rect x="370" y="261" width="186.355" height="18" fill="#3977b8"/>
+<text x="564.355" y="275" font-family="Arial" font-size="11">0.018116</text>
+<text x="358" y="303" text-anchor="end" font-family="Arial" font-size="12">8. Debtor</text>
+<rect x="370" y="289" width="103.810" height="18" fill="#3977b8"/>
+<text x="481.810" y="303" font-family="Arial" font-size="11">0.010092</text>
+<text x="358" y="331" text-anchor="end" font-family="Arial" font-size="12">9. Curricular units 1st sem (enrolled)</text>
+<rect x="370" y="317" width="86.162" height="18" fill="#3977b8"/>
+<text x="464.162" y="331" font-family="Arial" font-size="11">0.008376</text>
+<text x="358" y="359" text-anchor="end" font-family="Arial" font-size="12">10. Previous qualification (grade)</text>
+<rect x="370" y="345" width="78.212" height="18" fill="#3977b8"/>
+<text x="456.212" y="359" font-family="Arial" font-size="11">0.007603</text>
+<text x="358" y="387" text-anchor="end" font-family="Arial" font-size="12">11. Mother&#x27;s occupation</text>
+<rect x="370" y="373" width="75.565" height="18" fill="#3977b8"/>
+<text x="453.565" y="387" font-family="Arial" font-size="11">0.007346</text>
+<text x="358" y="415" text-anchor="end" font-family="Arial" font-size="12">12. Unemployment rate</text>
+<rect x="370" y="401" width="63.648" height="18" fill="#3977b8"/>
+<text x="441.648" y="415" font-family="Arial" font-size="11">0.006187</text>
+<text x="358" y="443" text-anchor="end" font-family="Arial" font-size="12">13. Mother&#x27;s qualification</text>
+<rect x="370" y="429" width="62.962" height="18" fill="#3977b8"/>
+<text x="440.962" y="443" font-family="Arial" font-size="11">0.006121</text>
+<text x="358" y="471" text-anchor="end" font-family="Arial" font-size="12">14. Admission grade</text>
+<rect x="370" y="457" width="61.265" height="18" fill="#3977b8"/>
+<text x="439.265" y="471" font-family="Arial" font-size="11">0.005956</text>
+<text x="358" y="499" text-anchor="end" font-family="Arial" font-size="12">15. Father&#x27;s qualification</text>
+<rect x="370" y="485" width="53.106" height="18" fill="#3977b8"/>
+<text x="431.106" y="499" font-family="Arial" font-size="11">0.005163</text>
+<text x="358" y="527" text-anchor="end" font-family="Arial" font-size="12">16. Previous qualification</text>
+<rect x="370" y="513" width="53.072" height="18" fill="#3977b8"/>
+<text x="431.072" y="527" font-family="Arial" font-size="11">0.005159</text>
+<text x="358" y="555" text-anchor="end" font-family="Arial" font-size="12">17. Father&#x27;s occupation</text>
+<rect x="370" y="541" width="52.286" height="18" fill="#3977b8"/>
+<text x="430.286" y="555" font-family="Arial" font-size="11">0.005083</text>
+<text x="358" y="583" text-anchor="end" font-family="Arial" font-size="12">18. GDP</text>
+<rect x="370" y="569" width="38.227" height="18" fill="#3977b8"/>
+<text x="416.227" y="583" font-family="Arial" font-size="11">0.003716</text>
+<text x="358" y="611" text-anchor="end" font-family="Arial" font-size="12">19. Inflation rate</text>
+<rect x="370" y="597" width="36.106" height="18" fill="#3977b8"/>
+<text x="414.106" y="611" font-family="Arial" font-size="11">0.003510</text>
+<text x="358" y="639" text-anchor="end" font-family="Arial" font-size="12">20. Application order</text>
+<rect x="370" y="625" width="30.403" height="18" fill="#3977b8"/>
+<text x="408.403" y="639" font-family="Arial" font-size="11">0.002956</text>
+<text x="358" y="667" text-anchor="end" font-family="Arial" font-size="12">21. Curricular units 1st sem (credited)</text>
+<rect x="370" y="653" width="25.675" height="18" fill="#3977b8"/>
+<text x="403.675" y="667" font-family="Arial" font-size="11">0.002496</text>
+<text x="358" y="695" text-anchor="end" font-family="Arial" font-size="12">22. Displaced</text>
+<rect x="370" y="681" width="22.119" height="18" fill="#3977b8"/>
+<text x="400.119" y="695" font-family="Arial" font-size="11">0.002150</text>
+<text x="358" y="723" text-anchor="end" font-family="Arial" font-size="12">23. Curricular units 1st sem (without evaluations)</text>
+<rect x="370" y="709" width="19.040" height="18" fill="#3977b8"/>
+<text x="397.040" y="723" font-family="Arial" font-size="11">0.001851</text>
+<text x="358" y="751" text-anchor="end" font-family="Arial" font-size="12">24. Daytime/evening attendance</text>
+<rect x="370" y="737" width="9.943" height="18" fill="#3977b8"/>
+<text x="387.943" y="751" font-family="Arial" font-size="11">0.000967</text>
+<text x="358" y="779" text-anchor="end" font-family="Arial" font-size="12">25. International</text>
+<rect x="370" y="765" width="3.061" height="18" fill="#3977b8"/>
+<text x="381.061" y="779" font-family="Arial" font-size="11">0.000298</text>
+<text x="358" y="807" text-anchor="end" font-family="Arial" font-size="12">26. Educational special needs</text>
+<rect x="370" y="793" width="0.429" height="18" fill="#3977b8"/>
+<text x="378.429" y="807" font-family="Arial" font-size="11">0.000042</text>
+</svg>

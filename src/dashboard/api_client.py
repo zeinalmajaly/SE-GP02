@@ -97,3 +97,7 @@ class APIClient:
     def request_student_prediction(self, student_id: str) -> dict[str, Any]:
         self._require_token()
         return self._request("POST", f"/students/{student_id}/predictions")
+
+    def global_feature_importance(self, model_version_id: str) -> dict[str, Any]:
+        self._require_token()
+        return self._request("GET", f"/models/{model_version_id}/feature-importance")

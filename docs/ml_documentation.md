@@ -118,7 +118,7 @@ The command loads the exact registered model version and checksum, validates the
 
 JSON, CSV and a horizontal-bar SVG chart are written under `models/<model_version_id>/explainability/results/`. Exports record model version, artifact SHA-256, dataset ID/fingerprint, held-out sample count, split, seed, feature list and background ID. The chart shows overall equal-class importance, not causal effects. No model is retrained.
 
-Global feature importance is a cohort-level summary of how this fitted model uses inputs under the selected SHAP background and interventional feature-dependence assumptions. It does not explain a particular student, indicate whether a feature raises or lowers an individual class probability, establish causation, or measure fairness. Correlated features may divide or mask importance; equal-class averages can differ from class-specific rankings; historical UCI data and class imbalance limit transfer. Excluded sensitive attributes can still have correlated proxies, and global scores can hide subgroup error differences.
+Global feature importance is a cohort-level summary of how this fitted model uses inputs under the selected tree-path-dependent SHAP assumptions. It does not explain a particular student, indicate whether a feature raises or lowers an individual class probability, establish causation, or measure fairness. Correlated features may divide or mask importance; equal-class averages can differ from class-specific rankings; historical UCI data and class imbalance limit transfer. Excluded sensitive attributes can still have correlated proxies, and global scores can hide subgroup error differences.
 
 ## 10. Limitations
 

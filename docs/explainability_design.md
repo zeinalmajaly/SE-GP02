@@ -31,7 +31,7 @@ The design keeps prediction and explanation tied to one resolved artifact versio
 
 1. **Resolve once:** prediction and explanation use the same pipeline object, artifact checksum and model version; the explainer does not independently query the active registry row.
 2. **Reuse fitted transforms:** do not refit imputers, scaler or encoder. Use the saved `ColumnTransformer` for inference and encoded names.
-3. **Explain class probabilities:** TreeExplainer uses `model_output="probability"` with an explicit interventional background. Match SHAP output index to `classifier.classes_` by label.
+3. **Explain class probabilities:** TreeExplainer uses `feature_perturbation="tree_path_dependent"` and `model_output="raw"` so the exact tree-path attributions reconstruct the classifier's probability output. The versioned background remains checksum-bound and validated for model/background provenance, but it is not used as a feature-dependence sample. Match SHAP output index to `classifier.classes_` by label.
 4. **Preserve source meaning:** aggregate encoded columns into original allowlisted fields before returning advisor-facing values.
 5. **Fail closed:** an explanation or consistency error prevents persistence of a new estimate; a global summary from another version is never returned.
 6. **Keep human review:** contributions describe the model calculation, not causation, certainty, eligibility or a recommended intervention.

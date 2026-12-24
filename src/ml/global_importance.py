@@ -106,15 +106,13 @@ def calculate_global_importance(
         import shap
 
         transformed = preprocessor.transform(evaluated)
-        transformed_background = preprocessor.transform(background_rows)
         transformed_names, source_names = _transformed_feature_mapping(preprocessor)
         if transformed.shape[1] != len(transformed_names):
             raise GlobalImportanceError("Transformed feature names do not align with model input columns.")
         explainer = shap.TreeExplainer(
             classifier,
-            data=transformed_background,
-            feature_perturbation="interventional",
-            model_output="probability",
+            feature_perturbation="tree_path_dependent",
+            model_output="raw",
             feature_names=transformed_names,
         )
         raw_values = explainer.shap_values(transformed, check_additivity=False)

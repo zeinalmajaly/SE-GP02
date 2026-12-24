@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 import json
 from pathlib import Path
-
+from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
 
@@ -337,7 +337,7 @@ def test_prediction_api_saves_model_response_and_returns_it_in_history(
     assert saved["predicted_outcome"] == "Dropout"
     assert saved["probabilities"] == result["probabilities"]
     assert saved["model_version_id"] == "api-prediction-test-model"
-    assert saved["generated_at"]
+    assert datetime.fromisoformat(saved["generated_at"]).tzinfo is not None
     assert saved["explanation_factors"] == factors
     assert "not an automatic decision" in saved["decision_support_notice"]
     assert len(history.json()) == 1
@@ -369,7 +369,7 @@ def test_prediction_api_runs_published_model_and_persists_real_result(
     assert saved["predicted_outcome"] in {"Dropout", "Enrolled", "Graduate"}
     assert set(saved["probabilities"]) == {"Dropout", "Enrolled", "Graduate"}
     assert sum(saved["probabilities"].values()) == pytest.approx(1.0)
-    assert saved["generated_at"]
+    assert datetime.fromisoformat(saved["generated_at"]).tzinfo is not None
     assert history.status_code == 200
     assert history.json()[0]["prediction_id"] == saved["prediction_id"]
     predictor._load_registered_model.cache_clear()

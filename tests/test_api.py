@@ -462,3 +462,19 @@ def test_repeated_predictions_preserve_history(
         first_id,
         second_id,
     }
+def test_prediction_for_nonexistent_student(
+    api_client: TestClient,
+) -> None:
+    """TC-08: Reject prediction requests for unknown students."""
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    response = api_client.post(
+        "/students/STU999999/predictions",
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+    assert "detail" in response.json()

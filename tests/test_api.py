@@ -478,3 +478,15 @@ def test_prediction_for_nonexistent_student(
 
     assert response.status_code == 404
     assert "detail" in response.json()
+
+def test_prediction_without_authentication(
+    api_client: TestClient,
+) -> None:
+    """TC-09: Reject prediction requests without authentication."""
+
+    response = api_client.post(
+        "/students/STU001/predictions"
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Sign in is required."

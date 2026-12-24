@@ -490,3 +490,55 @@ def test_prediction_without_authentication(
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Sign in is required."
+
+def test_failed_prediction_preserves_existing_history(
+    api_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TC-16: Failed predictions must preserve existing history."""
+
+    register_api_test_model()
+
+    result = {
+        "model_version_id": "api-prediction-test-model",
+        "predicted_outcome": "Graduate",
+        "probabilities": {
+            "Dropout": 0.1,
+            "Enrolled": 0.2,
+            "Graduate": 0.7,
+        },
+        "explanation_factors": [],
+    }
+
+    monkeypatch.setattr(
+        api_main,
+        "predict_student",
+        lambda _features, *, student_id: result,
+    )
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    url = "/students/STU001/predictions"
+
+    successful = api_client.post(url, headers=headers)
+    assert successful.status_code == 201
+
+    before = api_client.get(url, headers=headers)
+    assert before.status_code == 200
+    assert len(before.json()) == 1
+
+    def fail_prediction(_features, *, student_id):
+        raise ModelUnavailableError("Model unavailable")
+
+    monkeypatch.setattr(
+        api_main, "predict_student", fail_prediction
+    )
+
+    failed = api_client.post(url, headers=headers)
+    assert failed.status_code == 503
+
+    after = api_client.get(url, headers=headers)
+    assert after.status_code == 200
+    assert after.json() == before.json()

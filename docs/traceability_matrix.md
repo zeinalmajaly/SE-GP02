@@ -101,3 +101,55 @@ Taken from the Plan table in `docs/incremental_development_plan.md`.
 | v0.5.0-design | FR-25..FR-30 |
 | v0.5.0 | FR-25..FR-30; NFR-06, NFR-08 (acceptance criteria) |
 | v1.0.0 | All FR and NFR; NFR-01, NFR-13, NFR-14, NFR-17 |
+## v0.2.0 Integration Testing and Verification
+
+**Responsible member:** Randa Altajee – Member 4
+
+**Testing framework:** Pytest and GitHub Actions
+
+### Requirements Verification
+
+| Requirement ID | Requirement | Test Reference | Verification Status |
+|---|---|---|---|
+| FR-01 | User authentication | TC-09 | Passed |
+| FR-13 | Request student outcome estimate | TC-03, TC-08 | Partially verified |
+| FR-14 | Display predicted outcome | TC-04 | UI verification pending |
+| FR-15 | Display prediction probabilities | TC-05, TC-06 | Partially verified |
+| FR-16 | Display model version and timestamp | TC-14, TC-15 | Partially verified |
+| FR-18 | Prediction history and persistence | TC-12, TC-13, TC-16, TC-17 | API tests passed with simulated model |
+| FR-20 | Individual prediction explanation | Real-model integration tests | Failed – DEF-01 |
+| NFR-16 | Automated testing | GitHub Actions workflow | Implemented – failures pending resolution |
+
+### Additional Test Coverage
+
+| Test ID | Test Function | Status |
+|---|---|---|
+| TC-08 | test_prediction_for_nonexistent_student | Passed |
+| TC-09 | test_prediction_without_authentication | Passed |
+| TC-16 | test_failed_prediction_preserves_existing_history | Passed |
+| TC-17 | test_repeated_predictions_preserve_history | Passed |
+
+### Defect Traceability
+
+| Defect ID | Related Requirement | Description | Status |
+|---|---|---|---|
+| DEF-01 | FR-20 | SHAP probability reconstruction failure | Open |
+| DEF-02 | FR-13 | Real-model prediction returns HTTP 503 | Open |
+
+### Verification Evidence
+
+- [Prediction Test Plan](v0.2.0_prediction_test_plan.md)
+- [Integration Test Report](v0.2.0_integration_test_report.md)
+- [API Tests](../tests/test_api.py)
+- [Predictor Tests](../tests/test_predictor.py)
+- [Preprocessing Tests](../tests/test_preprocessing.py)
+- [Updated Sequence Diagram](../uml/sequences/07_request_outcome_estimate.drawio)
+- [GitHub Actions Test Run](https://github.com/zeinalmajaly/SE-GP02/actions/runs/51650236758)
+
+### Overall Verification Status
+
+32 automated tests were executed, with 30 passing and 2 failing.
+The recorded pass rate was 93.75%.
+
+Full integration acceptance remains pending until the identified
+defects are resolved and regression testing passes.

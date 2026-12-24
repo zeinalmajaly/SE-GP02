@@ -405,3 +405,60 @@ def test_prediction_api_maps_model_errors_and_saves_no_history(
     assert response.status_code == expected_status
     assert history.status_code == 200
     assert history.json() == []
+
+def test_repeated_predictions_preserve_history(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TC-17: Repeated predictions must preserve separate history records."""
+
+    register_api_test_model()
+
+    result = {
+        "model_version_id": "api-prediction-test-model",
+        "predicted_outcome": "Dropout",
+        "probabilities": {
+            "Dropout": 0.7,
+            "Enrolled": 0.2,
+            "Graduate": 0.1,
+        },
+        "explanation_factors": [],
+    }
+
+    monkeypatch.setattr(
+        api_main,
+        "predict_student",
+        lambda _features, *, student_id: result,
+    )
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    first = api_client.post(
+        "/students/STU001/predictions", headers=headers
+    )
+    second = api_client.post(
+        "/students/STU001/predictions", headers=headers
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    first_id = first.json()["prediction_id"]
+    second_id = second.json()["prediction_id"]
+
+    assert first_id != second_id
+
+    history = api_client.get(
+        "/students/STU001/predictions", headers=headers
+    )
+
+    assert history.status_code == 200
+
+    records = history.json()
+
+    assert len(records) == 2
+    assert {record["prediction_id"] for record in records} == {
+        first_id,
+        second_id,
+    }

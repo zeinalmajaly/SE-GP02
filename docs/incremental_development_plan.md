@@ -127,6 +127,8 @@ Versions follow `vMAJOR.MINOR.PATCH`.
 
 ### v0.4.0: Follow-ups, notes, override, audit of changes
 
+Prediction integrity schema refinement is proposed in [docs/v0.4.0_prediction_integrity.md](v0.4.0_prediction_integrity.md). It separates immutable model output from append-only advisor reviews. Backend review and migration/API coordination are required before implementation; current v0.4.0 code still stores override/dismissal fields on `predictions`.
+
 - **Main question:** Can advisors record and track support actions and record human decisions about estimates?
 - **Tools:** coding agent, FastAPI, SQLite, pytest.
 - **Deliverables:** follow-up create, update, and view; status history; override and dismiss with reason; audit entries; `prompts/v0.4.0-*.md`.

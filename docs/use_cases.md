@@ -48,13 +48,15 @@ The Data/ML Engineer is a development time actor shown in the C4 architecture. T
 
 **Precondition:** The Advisor is signed in and has selected an existing estimate.
 
-1. The Advisor chooses to override or dismiss the estimate.
-2. The Advisor enters a reason.
-3. The system saves the decision, retains the original estimate, and logs the action.
+1. The Advisor chooses to accept, override, or dismiss the estimate.
+2. For an override or dismissal, the Advisor enters a reason. An override also selects a valid human-reviewed outcome.
+3. The system stores the review separately from the immutable original estimate and logs the action.
 
 **Postcondition:** The decision is saved, the original estimate is retained, and an audit entry is recorded.
 
-**Alternate flow:** If the reason is missing, the system asks for one and leaves the estimate unchanged.
+**Alternate flows:** If a required reason is missing or the outcome is invalid, the system rejects the request and leaves both records unchanged. A second review for an already-reviewed prediction is rejected; v0.4.0 does not provide a reopen action.
+
+**Design status:** The separate review record and Accept action are proposed in [docs/v0.4.0_prediction_integrity.md](v0.4.0_prediction_integrity.md); the current backend implements override/dismiss decision columns on the prediction row.
 
 ## Manage Advisor Follow-Up
 

@@ -14,11 +14,13 @@ Run the tracked test suite (the local `models/` directory may be unavailable in 
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-**Latest full-suite run:** 76 passed on 2026-12-25. The real v0.2.0 artifact and matching SHAP background are available, and the real-model prediction/explanation integration tests pass. Four dependency deprecation warnings were reported. See [v0.3.0 explainability evaluation](explainability_evaluation.md) for the exact command and details.
+**Latest full-suite run:** 83 passed on 2026-12-25. The v0.4.0 workflow tests pass in addition to the v0.3.0 real-model prediction/explanation tests. Four dependency deprecation warnings were reported.
 
 **Focused explainability run:** 8 passed on 2026-12-25 (`tests/test_explainability.py`). Synthetic fixtures cover individual and global contribution behavior, exact tree-path additivity with `5e-5` absolute tolerance, multiclass outputs, schema mapping, model consistency, errors and deterministic repetition. The real published model and matching background are also exercised by the predictor/API integration tests.
 
 **Focused API/dashboard run:** 25 passed on 2026-12-25 (`tests/test_api.py tests/test_dashboard_frontend.py`), including a real-model prediction through the API, persisted history retrieval, role denial, model error handling, and the dashboard's authenticated history request.
+
+**Focused v0.4.0 workflow run:** 7 passed on 2026-12-25 (`tests/test_workflow.py`). Coverage includes follow-up creation, optional prediction linkage, append-only history, valid/invalid status transitions, closed-action protection, Advisor/Administrator permissions, override/dismiss preservation, required reasons, and audit events.
 
 The suite includes:
 

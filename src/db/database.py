@@ -106,6 +106,42 @@ def initialize_database() -> None:
                 details_json TEXT NOT NULL DEFAULT '{}'
             );
             CREATE INDEX IF NOT EXISTS idx_audit_events_time ON audit_events(occurred_at DESC);
+
+            CREATE TABLE IF NOT EXISTS follow_up_actions (
+                action_id TEXT PRIMARY KEY,
+                student_id TEXT NOT NULL REFERENCES students(student_id) ON DELETE RESTRICT,
+                created_by_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                assignee_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                prediction_id TEXT REFERENCES predictions(prediction_id) ON DELETE RESTRICT,
+                action_type TEXT NOT NULL,
+                due_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Open'
+                    CHECK (status IN ('Open', 'In progress', 'Resolved', 'Closed')),
+                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            );
+            CREATE INDEX IF NOT EXISTS idx_follow_up_student_time
+                ON follow_up_actions(student_id, created_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_follow_up_prediction
+                ON follow_up_actions(prediction_id);
+
+            CREATE TABLE IF NOT EXISTS follow_up_status_history (
+                history_id TEXT PRIMARY KEY,
+                action_id TEXT NOT NULL REFERENCES follow_up_actions(action_id) ON DELETE RESTRICT,
+                changed_by_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                event_type TEXT NOT NULL
+                    CHECK (event_type IN ('CREATED', 'STATUS_CHANGED', 'NOTE_ADDED')),
+                old_status TEXT CHECK (
+                    old_status IS NULL OR old_status IN ('Open', 'In progress', 'Resolved', 'Closed')
+                ),
+                new_status TEXT CHECK (
+                    new_status IS NULL OR new_status IN ('Open', 'In progress', 'Resolved', 'Closed')
+                ),
+                note TEXT,
+                changed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            );
+            CREATE INDEX IF NOT EXISTS idx_follow_up_history_action_time
+                ON follow_up_status_history(action_id, changed_at DESC);
             """
         )
 

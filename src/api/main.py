@@ -21,6 +21,13 @@ from src.db.predictions import (
     get_prediction_explanation,
     get_student_prediction_history,
 )
+from src.db.workflow import (
+    create_follow_up,
+    get_follow_up,
+    get_student_follow_ups,
+    record_prediction_decision,
+    update_follow_up,
+)
 from src.ml.predictor import (
     InvalidPredictionInputError,
     ModelUnavailableError,
@@ -97,6 +104,62 @@ class PredictionHistoryItem(BaseModel):
 
 class CreatedPrediction(PredictionHistoryItem):
     decision_support_notice: str
+
+
+class CreateFollowUpRequest(BaseModel):
+    assignee_user_id: int
+    prediction_id: str | None = None
+    action_type: str = Field(min_length=1, max_length=100)
+    note: str = Field(min_length=1, max_length=4000)
+    due_date: str = Field(min_length=10, max_length=10)
+
+
+class UpdateFollowUpRequest(BaseModel):
+    status: str | None = None
+    note: str | None = Field(default=None, min_length=1, max_length=4000)
+
+
+class FollowUpHistoryItem(BaseModel):
+    history_id: str
+    event_type: str
+    old_status: str | None
+    new_status: str | None
+    note: str | None
+    changed_by_user_id: int
+    changed_at: str
+
+
+class FollowUpAction(BaseModel):
+    action_id: str
+    student_id: str
+    created_by_user_id: int
+    assignee_user_id: int
+    prediction_id: str | None
+    action_type: str
+    due_date: str
+    status: str
+    created_at: str
+    updated_at: str
+    history: list[FollowUpHistoryItem]
+
+
+class OverridePredictionRequest(BaseModel):
+    override_outcome: str
+    reason: str = Field(min_length=1, max_length=4000)
+
+
+class DismissPredictionRequest(BaseModel):
+    reason: str = Field(min_length=1, max_length=4000)
+
+
+class PredictionDecision(BaseModel):
+    prediction_id: str
+    student_id: str
+    predicted_outcome: str
+    override_outcome: str | None
+    decision_status: str
+    decision_reason: str
+    decision_at: str
 
 
 class PredictionExplanation(BaseModel):
@@ -511,6 +574,128 @@ def request_student_prediction(
             "It is not an automatic decision about the student."
         ),
     )
+
+
+@app.post("/students/{student_id}/follow-ups", response_model=FollowUpAction, status_code=201)
+def create_student_follow_up(
+    student_id: str,
+    request: CreateFollowUpRequest,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> FollowUpAction:
+    """Create an Open follow-up for one student."""
+    try:
+        action_id = create_follow_up(
+            connection,
+            student_id=student_id,
+            created_by_user_id=user["id"],
+            assignee_user_id=request.assignee_user_id,
+            prediction_id=request.prediction_id,
+            action_type=request.action_type,
+            note=request.note,
+            due_date=request.due_date,
+        )
+    except LookupError as error:
+        connection.rollback()
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    except (TypeError, ValueError, sqlite3.IntegrityError) as error:
+        connection.rollback()
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    connection.commit()
+    return FollowUpAction(**get_follow_up(connection, action_id))
+
+
+@app.patch("/follow-ups/{action_id}", response_model=FollowUpAction)
+def change_follow_up(
+    action_id: str,
+    request: UpdateFollowUpRequest,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> FollowUpAction:
+    """Add a note or advance one follow-up through its valid status sequence."""
+    try:
+        result = update_follow_up(
+            connection,
+            action_id=action_id,
+            changed_by_user_id=user["id"],
+            note=request.note,
+            status=request.status,
+        )
+    except LookupError as error:
+        connection.rollback()
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    except (TypeError, ValueError, sqlite3.IntegrityError) as error:
+        connection.rollback()
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    connection.commit()
+    return FollowUpAction(**result)
+
+
+@app.get("/students/{student_id}/follow-ups", response_model=list[FollowUpAction])
+def student_follow_up_history(
+    student_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor", "Administrator"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> list[FollowUpAction]:
+    """Return a student's follow-up actions and append-only history."""
+    if connection.execute(
+        "SELECT 1 FROM students WHERE student_id = ?", (student_id,)
+    ).fetchone() is None:
+        raise HTTPException(status_code=404, detail="Student was not found.")
+    return [FollowUpAction(**item) for item in get_student_follow_ups(connection, student_id)]
+
+
+@app.post("/predictions/{prediction_id}/override", response_model=PredictionDecision)
+def override_prediction(
+    prediction_id: str,
+    request: OverridePredictionRequest,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> PredictionDecision:
+    """Record an Advisor override while preserving the original estimate."""
+    try:
+        result = record_prediction_decision(
+            connection,
+            prediction_id=prediction_id,
+            actor_user_id=user["id"],
+            decision_status="Overridden",
+            reason=request.reason,
+            override_outcome=request.override_outcome,
+        )
+    except LookupError as error:
+        connection.rollback()
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    except (TypeError, ValueError, sqlite3.IntegrityError) as error:
+        connection.rollback()
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    connection.commit()
+    return PredictionDecision(**result)
+
+
+@app.post("/predictions/{prediction_id}/dismiss", response_model=PredictionDecision)
+def dismiss_prediction(
+    prediction_id: str,
+    request: DismissPredictionRequest,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> PredictionDecision:
+    """Record a dismissal while preserving the original estimate."""
+    try:
+        result = record_prediction_decision(
+            connection,
+            prediction_id=prediction_id,
+            actor_user_id=user["id"],
+            decision_status="Dismissed",
+            reason=request.reason,
+        )
+    except LookupError as error:
+        connection.rollback()
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    except (TypeError, ValueError, sqlite3.IntegrityError) as error:
+        connection.rollback()
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    connection.commit()
+    return PredictionDecision(**result)
 
 
 @app.get("/auth/advisor-only")

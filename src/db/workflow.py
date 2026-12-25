@@ -18,6 +18,10 @@ NEXT_STATUS = {
 }
 
 
+class PredictionAlreadyReviewedError(ValueError):
+    """Raised when a prediction already has its one allowed review."""
+
+
 def _text(value: Any, field: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{field} is required.")
@@ -267,6 +271,130 @@ def get_student_follow_ups(
     return [get_follow_up(connection, row["action_id"]) for row in rows]
 
 
+def get_prediction_review(
+    connection: sqlite3.Connection,
+    prediction_id: str,
+) -> dict[str, Any] | None:
+    """Return the separate review record for one original prediction."""
+    row = connection.execute(
+        """SELECT review_id, prediction_id, reviewed_by_user_id, action,
+                  human_reviewed_outcome, reason, reviewed_at
+           FROM prediction_reviews WHERE prediction_id = ?""",
+        (prediction_id,),
+    ).fetchone()
+    return dict(row) if row is not None else None
+
+
+def record_prediction_review(
+    connection: sqlite3.Connection,
+    *,
+    prediction_id: str,
+    actor_user_id: int,
+    action: str,
+    reason: str | None = None,
+    human_reviewed_outcome: str | None = None,
+) -> dict[str, Any]:
+    """Append one Advisor review without updating the original prediction row."""
+    action_text = _text(action, "action")
+    if action_text not in {"Accepted", "Overridden", "Dismissed"}:
+        raise ValueError("action must be Accepted, Overridden, or Dismissed.")
+
+    if action_text == "Accepted":
+        if human_reviewed_outcome is not None:
+            raise ValueError("Accepted review outcome is derived from the original prediction.")
+        outcome = None
+    elif action_text == "Overridden":
+        outcome = _text(human_reviewed_outcome, "human_reviewed_outcome")
+        if outcome not in OUTCOMES:
+            raise ValueError("human_reviewed_outcome must be Dropout, Enrolled, or Graduate.")
+    else:
+        if human_reviewed_outcome is not None:
+            raise ValueError("Dismissed reviews cannot have a human-reviewed outcome.")
+        outcome = None
+
+    if action_text in {"Overridden", "Dismissed"}:
+        reason_text = _text(reason, "reason")
+    else:
+        reason_text = _text(reason, "reason") if reason is not None else None
+
+    row = connection.execute(
+        """SELECT prediction_id, student_id, requested_by_user_id, model_version_id,
+                  predicted_outcome, prob_dropout, prob_enrolled, prob_graduate, generated_at
+           FROM predictions WHERE prediction_id = ?""",
+        (prediction_id,),
+    ).fetchone()
+    if row is None:
+        raise LookupError("Prediction was not found.")
+    if action_text == "Accepted":
+        outcome = row["predicted_outcome"]
+    actor = connection.execute(
+        "SELECT role, is_active FROM users WHERE id = ?", (actor_user_id,)
+    ).fetchone()
+    if actor is None or actor["is_active"] != 1 or actor["role"] != "Advisor":
+        raise PermissionError("An active Advisor is required to review a prediction.")
+
+    timestamp = datetime.now(timezone.utc).isoformat()
+    review_id = str(uuid.uuid4())
+    try:
+        connection.execute(
+            """INSERT INTO prediction_reviews (
+                   review_id, prediction_id, reviewed_by_user_id, action,
+                   human_reviewed_outcome, reason, reviewed_at
+               ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (review_id, prediction_id, actor_user_id, action_text, outcome, reason_text, timestamp),
+        )
+    except sqlite3.IntegrityError as error:
+        if connection.execute(
+            "SELECT 1 FROM prediction_reviews WHERE prediction_id = ?", (prediction_id,)
+        ).fetchone() is not None:
+            raise PredictionAlreadyReviewedError(
+                "This prediction already has a recorded review."
+            ) from error
+        raise
+
+    audit_action = {
+        "Accepted": "prediction_accepted",
+        "Overridden": "prediction_overridden",
+        "Dismissed": "prediction_dismissed",
+    }[action_text]
+    _audit(
+        connection,
+        actor_user_id=actor_user_id,
+        action=audit_action,
+        target_type="prediction",
+        target_id=prediction_id,
+        details={
+            "student_id": row["student_id"],
+            "predicted_outcome": row["predicted_outcome"],
+            "human_reviewed_outcome": (
+                row["predicted_outcome"] if action_text == "Accepted" else outcome
+            ),
+            "action": action_text,
+            "reason": reason_text,
+            "review_id": review_id,
+        },
+    )
+    result = get_prediction_review(connection, prediction_id)
+    assert result is not None
+    result["student_id"] = row["student_id"]
+    result["model_version_id"] = row["model_version_id"]
+    result["predicted_outcome"] = row["predicted_outcome"]
+    result["probabilities"] = {
+        "Dropout": row["prob_dropout"],
+        "Enrolled": row["prob_enrolled"],
+        "Graduate": row["prob_graduate"],
+    }
+    result["generated_at"] = row["generated_at"]
+    result["human_reviewed_outcome"] = (
+        row["predicted_outcome"] if action_text == "Accepted" else outcome
+    )
+    result["override_outcome"] = outcome if action_text == "Overridden" else None
+    result["decision_status"] = action_text if action_text != "Accepted" else "Accepted"
+    result["decision_reason"] = reason_text
+    result["decision_at"] = timestamp
+    return result
+
+
 def record_prediction_decision(
     connection: sqlite3.Connection,
     *,
@@ -276,54 +404,24 @@ def record_prediction_decision(
     reason: str,
     override_outcome: str | None = None,
 ) -> dict[str, Any]:
-    """Override or dismiss one prediction while retaining its original outcome."""
-    status_text = _text(decision_status, "decision_status")
-    reason_text = _text(reason, "reason")
-    if status_text not in {"Overridden", "Dismissed"}:
-        raise ValueError("decision_status must be Overridden or Dismissed.")
-    if status_text == "Overridden":
-        outcome = _text(override_outcome, "override_outcome")
-        if outcome not in OUTCOMES:
-            raise ValueError("override_outcome must be Dropout, Enrolled, or Graduate.")
-    else:
-        outcome = None
-
-    row = connection.execute(
-        """SELECT prediction_id, student_id, predicted_outcome, decision_status
-           FROM predictions WHERE prediction_id = ?""",
-        (prediction_id,),
-    ).fetchone()
-    if row is None:
-        raise LookupError("Prediction was not found.")
-    if row["decision_status"] != "Pending":
-        raise ValueError("This prediction already has a recorded decision.")
-
-    timestamp = datetime.now(timezone.utc).isoformat()
-    connection.execute(
-        """UPDATE predictions
-           SET override_outcome = ?, decision_status = ?, decision_reason = ?, decision_at = ?
-           WHERE prediction_id = ?""",
-        (outcome, status_text, reason_text, timestamp, prediction_id),
-    )
-    action = "prediction_overridden" if status_text == "Overridden" else "prediction_dismissed"
-    _audit(
-        connection,
-        actor_user_id=actor_user_id,
-        action=action,
-        target_type="prediction",
-        target_id=prediction_id,
-        details={
-            "student_id": row["student_id"],
-            "predicted_outcome": row["predicted_outcome"],
-            "override_outcome": outcome,
-            "decision_status": status_text,
-            "reason": reason_text,
-        },
-    )
-    saved = connection.execute(
-        """SELECT prediction_id, student_id, predicted_outcome, override_outcome,
-                  decision_status, decision_reason, decision_at
-           FROM predictions WHERE prediction_id = ?""",
-        (prediction_id,),
-    ).fetchone()
-    return dict(saved)
+    """Compatibility adapter for the existing override and dismissal routes."""
+    if decision_status == "Overridden":
+        if override_outcome is None:
+            raise ValueError("override_outcome is required.")
+        return record_prediction_review(
+            connection,
+            prediction_id=prediction_id,
+            actor_user_id=actor_user_id,
+            action="Overridden",
+            reason=reason,
+            human_reviewed_outcome=override_outcome,
+        )
+    if decision_status == "Dismissed":
+        return record_prediction_review(
+            connection,
+            prediction_id=prediction_id,
+            actor_user_id=actor_user_id,
+            action="Dismissed",
+            reason=reason,
+        )
+    raise ValueError("decision_status must be Overridden or Dismissed.")

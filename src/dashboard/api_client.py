@@ -98,6 +98,67 @@ class APIClient:
         self._require_token()
         return self._request("POST", f"/students/{student_id}/predictions")
 
+    def accept_prediction(self, prediction_id: str) -> dict[str, Any]:
+        self._require_token()
+        return self._request("POST", f"/predictions/{prediction_id}/accept")
+
+    def override_prediction(
+        self, prediction_id: str, human_reviewed_outcome: str, reason: str
+    ) -> dict[str, Any]:
+        self._require_token()
+        return self._request(
+            "POST",
+            f"/predictions/{prediction_id}/override",
+            json={"override_outcome": human_reviewed_outcome, "reason": reason},
+        )
+
+    def dismiss_prediction(self, prediction_id: str, reason: str) -> dict[str, Any]:
+        self._require_token()
+        return self._request(
+            "POST", f"/predictions/{prediction_id}/dismiss", json={"reason": reason}
+        )
+
+    def student_follow_up_history(self, student_id: str) -> list[dict[str, Any]]:
+        self._require_token()
+        return self._request("GET", f"/students/{student_id}/follow-ups")
+
+    def create_follow_up(
+        self,
+        student_id: str,
+        *,
+        assignee_user_id: int,
+        action_type: str,
+        note: str,
+        due_date: str,
+        prediction_id: str | None = None,
+    ) -> dict[str, Any]:
+        self._require_token()
+        return self._request(
+            "POST",
+            f"/students/{student_id}/follow-ups",
+            json={
+                "assignee_user_id": assignee_user_id,
+                "action_type": action_type,
+                "note": note,
+                "due_date": due_date,
+                "prediction_id": prediction_id,
+            },
+        )
+
+    def update_follow_up(
+        self,
+        action_id: str,
+        *,
+        note: str | None = None,
+        status: str | None = None,
+    ) -> dict[str, Any]:
+        self._require_token()
+        return self._request(
+            "PATCH",
+            f"/follow-ups/{action_id}",
+            json={"note": note, "status": status},
+        )
+
     def global_feature_importance(self, model_version_id: str) -> dict[str, Any]:
         self._require_token()
         return self._request("GET", f"/models/{model_version_id}/feature-importance")

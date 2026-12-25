@@ -83,6 +83,116 @@ def test_login_does_not_require_bearer_token(monkeypatch):
     assert "Authorization" not in request.call_args.kwargs["headers"]
 
 
+def test_review_and_follow_up_api_calls_use_authenticated_routes(monkeypatch):
+    calls = []
+
+    def fake_request(method, url, **kwargs):
+        calls.append((method, url, kwargs))
+        return FakeResponse({"ok": True})
+
+    monkeypatch.setattr(api_client.requests, "request", fake_request)
+    client = api_client.APIClient("http://api.test", token="advisor-token")
+    client.accept_prediction("pred-1")
+    client.override_prediction("pred-2", "Graduate", "Reviewed evidence")
+    client.dismiss_prediction("pred-3", "Insufficient information")
+    client.student_follow_up_history("STU0001")
+    client.create_follow_up(
+        "STU0001",
+        assignee_user_id=7,
+        action_type="Check-in",
+        note="Contact the student",
+        due_date="2026-12-31",
+        prediction_id="pred-2",
+    )
+    client.update_follow_up("action-1", status="In progress", note="Contacted")
+
+    assert [call[0] for call in calls] == ["POST", "POST", "POST", "GET", "POST", "PATCH"]
+    assert calls[0][1].endswith("/predictions/pred-1/accept")
+    assert calls[1][1].endswith("/predictions/pred-2/override")
+    assert calls[1][2]["json"] == {
+        "override_outcome": "Graduate",
+        "reason": "Reviewed evidence",
+    }
+    assert calls[2][1].endswith("/predictions/pred-3/dismiss")
+    assert calls[3][1].endswith("/students/STU0001/follow-ups")
+    assert calls[4][2]["json"]["prediction_id"] == "pred-2"
+    assert calls[5][1].endswith("/follow-ups/action-1")
+    assert calls[5][2]["json"] == {"note": "Contacted", "status": "In progress"}
+    assert all(
+        call[2]["headers"]["Authorization"] == "Bearer advisor-token"
+        for call in calls
+    )
+
+
+def test_review_and_follow_up_api_calls_without_token_are_rejected(monkeypatch):
+    request = Mock()
+    monkeypatch.setattr(api_client.requests, "request", request)
+    client = api_client.APIClient("http://api.test")
+
+    operations = [
+        lambda: client.accept_prediction("pred-1"),
+        lambda: client.override_prediction("pred-1", "Graduate", "Reason"),
+        lambda: client.dismiss_prediction("pred-1", "Reason"),
+        lambda: client.student_follow_up_history("STU0001"),
+        lambda: client.create_follow_up(
+            "STU0001",
+            assignee_user_id=7,
+            action_type="Check-in",
+            note="Contact student",
+            due_date="2026-12-31",
+        ),
+        lambda: client.update_follow_up("action-1", note="Contacted"),
+    ]
+    for operation in operations:
+        with pytest.raises(api_client.APIError) as error:
+            operation()
+        assert error.value.status_code == 401
+    request.assert_not_called()
+
+
+def test_prediction_review_summary_labels_model_and_human_outcomes_separately(monkeypatch):
+    headings = []
+    messages = []
+    metrics = []
+    monkeypatch.setattr(components.st, "markdown", headings.append)
+    monkeypatch.setattr(components.st, "info", messages.append)
+    monkeypatch.setattr(components.st, "caption", Mock())
+    monkeypatch.setattr(components.st, "columns", lambda count: [Mock(metric=lambda *args: metrics.append(args)) for _ in range(count)])
+
+    components.prediction_review_summary({
+        "predicted_outcome": "Dropout",
+        "review": {
+            "action": "Overridden",
+            "human_reviewed_outcome": "Graduate",
+            "reason": "Reviewed evidence",
+        },
+    })
+
+    assert headings == ["#### Advisor Review"]
+    assert metrics == [
+        ("Review action", "Overridden"),
+        ("Human-reviewed outcome", "Graduate"),
+    ]
+    assert not messages
+
+
+def test_prediction_review_summary_shows_pending_without_changing_model_output(monkeypatch):
+    messages = []
+    headings = []
+    monkeypatch.setattr(components.st, "markdown", headings.append)
+    monkeypatch.setattr(components.st, "info", messages.append)
+
+    components.prediction_review_summary({
+        "predicted_outcome": "Dropout",
+        "review": None,
+    })
+
+    assert headings == ["#### Advisor Review"]
+    assert messages == [
+        "Human review: Pending. The original model prediction is shown above."
+    ]
+
+
 def test_outcome_charts_use_real_counts_and_show_percentages(monkeypatch):
     rendered = []
     monkeypatch.setattr(components.st, "plotly_chart", lambda figure, **kwargs: rendered.append((figure, kwargs)))

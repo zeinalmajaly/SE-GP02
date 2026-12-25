@@ -44,7 +44,7 @@ The Data/ML Engineer is a development time actor shown in the C4 architecture. T
 
 **Alternate flows:** If access is denied, the required data is missing or invalid, or the model is unavailable, the dashboard displays an error and shows no new estimate.
 
-## Override or Dismiss an Estimate
+## Review, Override, or Dismiss an Estimate
 
 **Precondition:** The Advisor is signed in and has selected an existing estimate.
 
@@ -56,7 +56,7 @@ The Data/ML Engineer is a development time actor shown in the C4 architecture. T
 
 **Alternate flows:** If a required reason is missing or the outcome is invalid, the system rejects the request and leaves both records unchanged. A second review for an already-reviewed prediction is rejected; v0.4.0 does not provide a reopen action.
 
-**Design status:** The separate review record and Accept action are proposed in [docs/v0.4.0_prediction_integrity.md](v0.4.0_prediction_integrity.md); the current backend implements override/dismiss decision columns on the prediction row.
+**Implementation status:** The API stores the review separately from the immutable prediction and returns the original model fields alongside the review. See [docs/v0.4.0_prediction_integrity.md](v0.4.0_prediction_integrity.md).
 
 ## Manage Advisor Follow-Up
 

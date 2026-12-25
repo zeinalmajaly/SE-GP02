@@ -132,11 +132,16 @@ The response contains the current action and append-only `history` entries. Crea
 Advisors can also record a human decision on an existing prediction:
 
 ```http
+POST /predictions/{prediction_id}/accept
 POST /predictions/{prediction_id}/override
 POST /predictions/{prediction_id}/dismiss
 ```
 
-An override requires a reason and one of `Dropout`, `Enrolled`, or `Graduate`. A dismissal requires a reason. The original `predicted_outcome` remains unchanged, and the decision, reason, decision time, and audit event are stored. A prediction can receive only one decision.
+Each prediction can receive one review. Acceptance records the original class as `human_reviewed_outcome`; an override requires a nonblank reason and one of `Dropout`, `Enrolled`, or `Graduate`; dismissal requires a nonblank reason and has no human-reviewed outcome. A repeated review returns 409. The original class, probabilities, model version, prediction ID, timestamp, and explanation remain immutable. Review data is stored separately in `prediction_reviews`, returned in prediction history as a nested `review`, and paired transactionally with an audit event. Legacy `decision_status`, `override_outcome`, `decision_reason`, and `decision_at` response fields are derived compatibility values.
+
+Existing legacy Overridden and Dismissed rows are migrated into `prediction_reviews` during database initialization. The original prediction fields are not rewritten. Follow-up create/update operations only modify follow-up records and their append-only status history; a prediction link remains an immutable ID reference.
+
+On the Student Prediction page, Advisors can select a saved prediction, see the original model class/probabilities alongside the separate review action and human-reviewed outcome, and accept, override, or dismiss a pending prediction. Advisors can create follow-up actions, append notes, and advance statuses through the allowed sequence. Advisors and Administrators can view follow-up status/history.
 
 ## Load student records
 

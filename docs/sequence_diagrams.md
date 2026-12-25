@@ -11,7 +11,7 @@ Each sequence diagram is a separate editable draw.io file in [`uml/sequences/`](
 | View follow-up history | [`05_view_follow_up_history.drawio`](../uml/sequences/05_view_follow_up_history.drawio) | [Preview](../uml/rendered/05_view_follow_up_history.png) | FR-24 |
 | View model information | [`06_view_model_information.drawio`](../uml/sequences/06_view_model_information.drawio) | [Preview](../uml/rendered/06_view_model_information.png) | FR-21, FR-30 |
 | Request an outcome estimate | [`07_request_outcome_estimate.drawio`](../uml/sequences/07_request_outcome_estimate.drawio) | [Preview](../uml/rendered/07_request_outcome_estimate.png) | FR-13 to FR-18, FR-25 |
-| Override or dismiss an estimate | [`08_override_dismiss_estimate.drawio`](../uml/sequences/08_override_dismiss_estimate.drawio) | [Preview](../uml/rendered/08_override_dismiss_estimate.png) | FR-19, FR-25 |
+| Accept, override, or dismiss a prediction | [`08_override_dismiss_estimate.drawio`](../uml/sequences/08_override_dismiss_estimate.drawio) | [Preview](../uml/rendered/08_override_dismiss_estimate.png) | FR-19, FR-25 |
 | Create and update follow-up | [`09_create_update_follow_up.drawio`](../uml/sequences/09_create_update_follow_up.drawio) | [Preview](../uml/rendered/09_create_update_follow_up.png) | FR-22 to FR-25 |
 | Review cohort reports | [`10_review_cohort_reports.drawio`](../uml/sequences/10_review_cohort_reports.drawio) | [Preview](../uml/rendered/10_review_cohort_reports.png) | FR-27 |
 | Export report data as CSV | [`11_export_report_csv.drawio`](../uml/sequences/11_export_report_csv.drawio) | [Preview](../uml/rendered/11_export_report_csv.png) | FR-25, FR-28 |

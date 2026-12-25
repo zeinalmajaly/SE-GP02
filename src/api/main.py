@@ -22,10 +22,12 @@ from src.db.predictions import (
     get_student_prediction_history,
 )
 from src.db.workflow import (
+    PredictionAlreadyReviewedError,
     create_follow_up,
     get_follow_up,
     get_student_follow_ups,
     record_prediction_decision,
+    record_prediction_review,
     update_follow_up,
 )
 from src.ml.predictor import (
@@ -100,6 +102,7 @@ class PredictionHistoryItem(BaseModel):
     decision_status: str
     decision_reason: str | None
     decision_at: str | None
+    review: dict[str, Any] | None = None
 
 
 class CreatedPrediction(PredictionHistoryItem):
@@ -153,13 +156,21 @@ class DismissPredictionRequest(BaseModel):
 
 
 class PredictionDecision(BaseModel):
+    review_id: str
     prediction_id: str
     student_id: str
+    model_version_id: str
     predicted_outcome: str
+    probabilities: dict[str, float]
+    generated_at: str
     override_outcome: str | None
     decision_status: str
-    decision_reason: str
+    decision_reason: str | None
     decision_at: str
+    action: str
+    human_reviewed_outcome: str | None
+    reason: str | None
+    reviewed_at: str
 
 
 class PredictionExplanation(BaseModel):
@@ -665,6 +676,12 @@ def override_prediction(
     except LookupError as error:
         connection.rollback()
         raise HTTPException(status_code=404, detail=str(error)) from None
+    except PredictionAlreadyReviewedError as error:
+        connection.rollback()
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    except PermissionError as error:
+        connection.rollback()
+        raise HTTPException(status_code=403, detail=str(error)) from None
     except (TypeError, ValueError, sqlite3.IntegrityError) as error:
         connection.rollback()
         raise HTTPException(status_code=422, detail=str(error)) from None
@@ -691,6 +708,42 @@ def dismiss_prediction(
     except LookupError as error:
         connection.rollback()
         raise HTTPException(status_code=404, detail=str(error)) from None
+    except PredictionAlreadyReviewedError as error:
+        connection.rollback()
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    except PermissionError as error:
+        connection.rollback()
+        raise HTTPException(status_code=403, detail=str(error)) from None
+    except (TypeError, ValueError, sqlite3.IntegrityError) as error:
+        connection.rollback()
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    connection.commit()
+    return PredictionDecision(**result)
+
+
+@app.post("/predictions/{prediction_id}/accept", response_model=PredictionDecision)
+def accept_prediction(
+    prediction_id: str,
+    user: Annotated[dict[str, Any], Depends(require_roles("Advisor"))],
+    connection: Annotated[sqlite3.Connection, Depends(database_connection)],
+) -> PredictionDecision:
+    """Record Advisor acceptance as a separate review of the original prediction."""
+    try:
+        result = record_prediction_review(
+            connection,
+            prediction_id=prediction_id,
+            actor_user_id=user["id"],
+            action="Accepted",
+        )
+    except LookupError as error:
+        connection.rollback()
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    except PredictionAlreadyReviewedError as error:
+        connection.rollback()
+        raise HTTPException(status_code=409, detail=str(error)) from None
+    except PermissionError as error:
+        connection.rollback()
+        raise HTTPException(status_code=403, detail=str(error)) from None
     except (TypeError, ValueError, sqlite3.IntegrityError) as error:
         connection.rollback()
         raise HTTPException(status_code=422, detail=str(error)) from None

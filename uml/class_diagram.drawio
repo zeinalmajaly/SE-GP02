@@ -19,8 +19,11 @@
         <mxCell id="model" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1f0ff;strokeColor=#6c8ebf;fontSize=13;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;ModelVersion&lt;/b&gt;&lt;hr/&gt;- versionId: String&lt;br/&gt;- artifactPath: String&lt;br/&gt;- publishedAt: DateTime&lt;br/&gt;- intendedUse: Text&lt;br/&gt;- macroF1: Decimal&lt;br/&gt;- perClassRecall: Map&lt;br/&gt;- confusionMatrix: Matrix&lt;br/&gt;- limitations: Text&lt;br/&gt;- globalFeatureSummary: Map&lt;br/&gt;&lt;hr/&gt;+ loadArtifact()&lt;br/&gt;+ getModelInformation()" vertex="1">
           <mxGeometry height="285" width="400" x="1240" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="prediction" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;Prediction&lt;/b&gt;&lt;hr/&gt;- predictionId: UUID&lt;br/&gt;- predictedOutcome: OutcomeClass (original)&lt;br/&gt;- overrideOutcome: OutcomeClass?&lt;br/&gt;- dropoutProbability: Decimal&lt;br/&gt;- enrolledProbability: Decimal&lt;br/&gt;- graduateProbability: Decimal&lt;br/&gt;- explanationFactors: List&lt;br/&gt;- generatedAt: DateTime&lt;br/&gt;- decisionStatus: DecisionStatus&lt;br/&gt;- decisionReason: Text?&lt;br/&gt;&lt;hr/&gt;+ recordOverride(outcome, reason)&lt;br/&gt;+ recordDismissal(reason)" vertex="1">
+        <mxCell id="prediction" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;Prediction (immutable model output)&lt;/b&gt;&lt;hr/&gt;- predictionId: UUID&lt;br/&gt;- modelVersionId: String&lt;br/&gt;- predictedOutcome: OutcomeClass&lt;br/&gt;- dropoutProbability: Decimal&lt;br/&gt;- enrolledProbability: Decimal&lt;br/&gt;- graduateProbability: Decimal&lt;br/&gt;- explanationFactors: List&lt;br/&gt;- generatedAt: DateTime&lt;br/&gt;&lt;hr/&gt;Original result is write-once." vertex="1">
           <mxGeometry height="335" width="500" x="600" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="predictionReview" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fce5cd;strokeColor=#d79b00;fontSize=13;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;PredictionReview (append-only)&lt;/b&gt;&lt;hr/&gt;- reviewId: UUID&lt;br/&gt;- predictionId: UUID (unique)&lt;br/&gt;- reviewedByUserId: UUID&lt;br/&gt;- action: Accepted | Overridden | Dismissed&lt;br/&gt;- humanReviewedOutcome: OutcomeClass?&lt;br/&gt;- reason: Text?&lt;br/&gt;- reviewedAt: DateTime&lt;br/&gt;&lt;hr/&gt;+ accept(originalOutcome)&lt;br/&gt;+ override(outcome, reason)&lt;br/&gt;+ dismiss(reason)" vertex="1">
+          <mxGeometry height="270" width="460" x="1130" y="590" as="geometry" />
         </mxCell>
         <mxCell id="followup" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1f0ff;strokeColor=#6c8ebf;fontSize=13;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;FollowUpAction&lt;/b&gt;&lt;hr/&gt;- actionId: UUID&lt;br/&gt;- actionType: String&lt;br/&gt;- assigneeUserId: UUID?&lt;br/&gt;- dueDate: Date?&lt;br/&gt;- status: FollowUpStatus&lt;br/&gt;- createdAt: DateTime&lt;br/&gt;&lt;hr/&gt;+ addNote(note) [appends history]&lt;br/&gt;+ changeStatus(status)" vertex="1">
           <mxGeometry height="270" width="420" x="60" y="850" as="geometry" />
@@ -67,6 +70,12 @@
               <mxPoint x="500" y="820" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="predictionReviewLink" edge="1" parent="1" source="prediction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeWidth=1.5;strokeColor=#555555;" target="predictionReview" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="predictionReviewAdvisor" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeWidth=1.5;strokeColor=#555555;" target="predictionReview" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e6" edge="1" parent="1" source="prediction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;startArrow=none;strokeWidth=1.5;strokeColor=#555555;dashed=1;dashPattern=6 4;" target="followup" value="">
           <mxGeometry relative="1" as="geometry">
@@ -170,7 +179,7 @@
         <mxCell id="outcomeEnum" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;align=left;verticalAlign=top;spacing=8;" value="&lt;b&gt;«enumeration» OutcomeClass&lt;/b&gt;&lt;hr/&gt;Dropout&lt;br/&gt;Enrolled&lt;br/&gt;Graduate" vertex="1">
           <mxGeometry height="130" width="330" x="450" y="1240" as="geometry" />
         </mxCell>
-        <mxCell id="decisionEnum" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;align=left;verticalAlign=top;spacing=8;" value="&lt;b&gt;«enumeration» DecisionStatus&lt;/b&gt;&lt;hr/&gt;Pending&lt;br/&gt;Overridden&lt;br/&gt;Dismissed" vertex="1">
+        <mxCell id="decisionEnum" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;align=left;verticalAlign=top;spacing=8;" value="&lt;b&gt;«enumeration» ReviewAction&lt;/b&gt;&lt;hr/&gt;Accepted&lt;br/&gt;Overridden&lt;br/&gt;Dismissed" vertex="1">
           <mxGeometry height="130" width="330" x="840" y="1240" as="geometry" />
         </mxCell>
         <mxCell id="followupEnum" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;align=left;verticalAlign=top;spacing=8;" value="&lt;b&gt;«enumeration» FollowUpStatus&lt;/b&gt;&lt;hr/&gt;Open&lt;br/&gt;In progress&lt;br/&gt;Resolved&lt;br/&gt;Closed" vertex="1">

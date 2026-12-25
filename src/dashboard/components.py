@@ -319,7 +319,7 @@ def prediction_result(prediction: Mapping[str, Any]) -> None:
     outcomes = ("Dropout", "Enrolled", "Graduate")
 
     with st.container(border=True):
-        st.caption("PREDICTED OUTCOME")
+        st.caption("ORIGINAL MODEL PREDICTION")
         st.subheader(outcome)
         probability_cols = st.columns(3)
         valid_probabilities: list[tuple[str, float]] = []
@@ -380,6 +380,33 @@ def prediction_result(prediction: Mapping[str, Any]) -> None:
         details = st.columns(2)
         details[0].caption(f"Model version: {model_version}")
         details[1].caption(f"Prediction timestamp: {prediction_date}")
+
+
+def prediction_review_summary(prediction: Mapping[str, Any]) -> None:
+    """Show the separate Advisor review without relabeling the original prediction."""
+    review = prediction.get("review")
+    st.markdown("#### Advisor Review")
+    if not isinstance(review, Mapping):
+        st.info("Human review: Pending. The original model prediction is shown above.")
+        return
+
+    action = review.get("action")
+    action = action if isinstance(action, str) else "Unavailable"
+    reviewed_outcome = review.get("human_reviewed_outcome")
+    if isinstance(reviewed_outcome, str) and reviewed_outcome.strip():
+        outcome_label = reviewed_outcome
+    elif action == "Dismissed":
+        outcome_label = "None (dismissed)"
+    else:
+        outcome_label = "Unavailable"
+    review_reason = review.get("reason")
+
+    review_columns = st.columns(2)
+    review_columns[0].metric("Review action", action)
+    review_columns[1].metric("Human-reviewed outcome", outcome_label)
+    if isinstance(review_reason, str) and review_reason.strip():
+        st.caption(f"Advisor reason: {review_reason}")
+    st.caption("The model prediction and its probabilities remain unchanged by this review.")
 
 
 def prediction_explanation(prediction: Mapping[str, Any]) -> None:

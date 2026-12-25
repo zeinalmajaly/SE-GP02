@@ -5,7 +5,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="08 Override or Dismiss Estimate" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" parent="1" vertex="1">
+        <mxCell id="title" value="08 Accept, Override, or Dismiss Prediction" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" parent="1" vertex="1">
           <mxGeometry x="100" y="20" width="1400" height="44" as="geometry" />
         </mxCell>
         <mxCell id="p0" value="Advisor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F4E78;strokeColor=#17365D;fontColor=#FFFFFF;fontSize=13;fontStyle=1;" parent="1" vertex="1">
@@ -50,7 +50,7 @@
             <mxPoint x="577" y="240" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label0" value="Choose override or dismiss and enter reason" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label0" value="Choose accept, override, or dismiss; supply required details" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="174" y="216" width="360" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg1" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -90,7 +90,7 @@
             <mxPoint x="1023" y="488" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label4" value="Validate reason and preserve original outcome" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label4" value="Validate review action, outcome, and required reason" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="1061" y="464" width="185" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg5" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -99,7 +99,7 @@
             <mxPoint x="1470" y="550" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label5" value="Save decision, reason, and decision time" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label5" value="Insert append-only review with human-reviewed outcome" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="1066" y="526" width="360" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg6" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;startArrow=none;endArrow=block;endFill=1;" parent="1" edge="1">
@@ -117,7 +117,7 @@
             <mxPoint x="1023" y="674" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label7" value="Confirm update and audit event" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label7" value="Confirm review and original prediction unchanged" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="1066" y="650" width="360" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg8" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;" parent="1" edge="1">
@@ -126,7 +126,7 @@
             <mxPoint x="577" y="736" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label8" value="Return updated decision" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label8" value="Return original prediction plus separate review" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="620" y="712" width="360" height="22" as="geometry" />
         </mxCell>
         <mxCell id="msg9" style="edgeStyle=none;html=1;strokeColor=#333333;strokeWidth=1.2;dashed=1;dashPattern=6 4;startArrow=none;endArrow=open;endFill=0;" parent="1" edge="1">
@@ -135,10 +135,10 @@
             <mxPoint x="130" y="798" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="label9" value="Display saved decision" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
+        <mxCell id="label9" value="Display model output and human-reviewed outcome separately" style="text;html=1;align=center;verticalAlign=middle;fontSize=12;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=none;" parent="1" vertex="1">
           <mxGeometry x="174" y="774" width="360" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="Alternate flow: missing reason or unauthorized role is rejected; original prediction remains unchanged." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
+        <mxCell id="note" value="Accept derives the human-reviewed outcome from the original class. Override/dismiss require a reason. A repeated review is rejected; original class, probabilities, model version, ID, and timestamp remain unchanged." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;align=left;verticalAlign=middle;spacing=8;" parent="1" vertex="1">
           <mxGeometry x="110" y="892" width="1380" height="64" as="geometry" />
         </mxCell>
       </root>

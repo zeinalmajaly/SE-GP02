@@ -125,10 +125,15 @@ def get_student_prediction_history(
 ) -> list[dict[str, Any]]:
     """Return a student's prediction history, newest first."""
     rows = connection.execute(
-        """SELECT prediction_id, student_id, requested_by_user_id, model_version_id,
-                  predicted_outcome, override_outcome, prob_dropout, prob_enrolled, prob_graduate,
-                  explanation_factors_json, generated_at, decision_status, decision_reason, decision_at
-           FROM predictions WHERE student_id = ? ORDER BY generated_at DESC, prediction_id DESC""",
+        """SELECT p.prediction_id, p.student_id, p.requested_by_user_id, p.model_version_id,
+                  p.predicted_outcome, p.prob_dropout, p.prob_enrolled, p.prob_graduate,
+                  p.explanation_factors_json, p.generated_at,
+                  r.review_id, r.reviewed_by_user_id, r.action AS review_action,
+                  r.human_reviewed_outcome, r.reason AS review_reason, r.reviewed_at
+           FROM predictions p
+           LEFT JOIN prediction_reviews r ON r.prediction_id = p.prediction_id
+           WHERE p.student_id = ?
+           ORDER BY p.generated_at DESC, p.prediction_id DESC""",
         (student_id,),
     ).fetchall()
     history = []
@@ -142,6 +147,33 @@ def get_student_prediction_history(
         item["explanation_factors"] = _decode_explanation_factors(
             item.pop("explanation_factors_json")
         )
+        if item["review_id"] is None:
+            item["review"] = None
+            item["override_outcome"] = None
+            item["decision_status"] = "Pending"
+            item["decision_reason"] = None
+            item["decision_at"] = None
+        else:
+            item["review"] = {
+                "review_id": item["review_id"],
+                "prediction_id": item["prediction_id"],
+                "reviewed_by_user_id": item["reviewed_by_user_id"],
+                "action": item["review_action"],
+                "human_reviewed_outcome": item["human_reviewed_outcome"],
+                "reason": item["review_reason"],
+                "reviewed_at": item["reviewed_at"],
+            }
+            item["override_outcome"] = (
+                item["human_reviewed_outcome"] if item["review_action"] == "Overridden" else None
+            )
+            item["decision_status"] = item["review_action"]
+            item["decision_reason"] = item["review_reason"]
+            item["decision_at"] = item["reviewed_at"]
+        for key in (
+            "review_id", "reviewed_by_user_id", "review_action", "human_reviewed_outcome",
+            "review_reason", "reviewed_at",
+        ):
+            item.pop(key, None)
         history.append(item)
     return history
 

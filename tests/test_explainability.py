@@ -62,18 +62,19 @@ class _ProbabilitySpaceFakeTreeExplainer:
         self,
         model: Any,
         *,
-        data: np.ndarray,
+        data: np.ndarray | None = None,
         feature_perturbation: str,
         model_output: str,
         feature_names: list[str],
     ) -> None:
-        assert feature_perturbation == "interventional"
-        assert model_output == "probability"
+        assert feature_perturbation == "tree_path_dependent"
+        assert model_output == "raw"
+        assert data is None
         self.model = model
         self.data = data
         self.feature_names = feature_names
         self.output_scale = model_output
-        self.expected_value = np.asarray(model.predict_proba(data).mean(axis=0), dtype=float)
+        self.expected_value = np.full(len(OUTCOME_ORDER), 1 / len(OUTCOME_ORDER), dtype=float)
 
     def shap_values(self, features: np.ndarray, check_additivity: bool = True) -> np.ndarray:
         assert check_additivity is False
@@ -180,7 +181,7 @@ def test_probability_space_additivity_uses_selected_class_output(
     classes = tuple(str(value) for value in model.named_steps["classifier"].classes_)
     class_index = classes.index(predicted)
     predicted_probability = float(model.predict_proba(features)[0, class_index])
-    baseline = float(model.predict_proba(background).mean(axis=0)[class_index])
+    baseline = 1 / len(OUTCOME_ORDER)
     result = explain.explain_prediction(
         student_id=STUDENT_ID,
         features=features,
@@ -195,6 +196,7 @@ def test_probability_space_additivity_uses_selected_class_output(
     contribution_sum = sum(item["contribution"] for item in result["feature_contributions"])
     reconstructed = baseline + contribution_sum
     assert result["prediction_probability"] == pytest.approx(predicted_probability, abs=1e-12)
+    assert result["base_value"] == pytest.approx(baseline)
     assert reconstructed == pytest.approx(predicted_probability, abs=explain.RECONSTRUCTION_ATOL)
     assert result["absolute_reconstruction_error"] <= explain.RECONSTRUCTION_ATOL
 

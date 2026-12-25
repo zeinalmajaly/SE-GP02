@@ -163,8 +163,8 @@ def explain_prediction(
     """Explain one predicted class probability using the already-loaded pipeline.
 
     The returned contribution is positive when it raises the selected class's
-    model probability relative to SHAP's background baseline and negative when
-    it lowers it. Contributions describe model behavior, not causation.
+    model probability relative to Tree SHAP's expected-value baseline and
+    negative when it lowers it. Contributions describe model behavior, not causation.
     """
     if not isinstance(student_id, str) or not student_id.strip():
         raise ExplanationError("A student identifier is required for an individual explanation.")
@@ -201,7 +201,7 @@ def explain_prediction(
             raise ExplanationError("The registered model artifact is unavailable.")
         model_sha256 = _sha256_file(artifact_file)
     try:
-        background, background_id = _load_background(
+        _background, background_id = _load_background(
             model_version_id,
             str(
                 artifact_path
@@ -217,15 +217,13 @@ def explain_prediction(
         import shap
 
         transformed = preprocessor.transform(validated)
-        transformed_background = preprocessor.transform(background)
         transformed_names, source_names = _transformed_feature_mapping(preprocessor)
         if transformed.shape[1] != len(transformed_names):
             raise ExplanationError("Transformed feature count does not match fitted feature names.")
         explainer = shap.TreeExplainer(
             classifier,
-            data=transformed_background,
-            feature_perturbation="interventional",
-            model_output="probability",
+            feature_perturbation="tree_path_dependent",
+            model_output="raw",
             feature_names=transformed_names,
         )
         shap_values = explainer.shap_values(transformed, check_additivity=False)

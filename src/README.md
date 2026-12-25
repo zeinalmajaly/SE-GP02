@@ -44,7 +44,7 @@ Signed-in Advisors and Administrators can retrieve a student's saved prediction 
 
 ## Individual explanation retrieval (v0.3.0 backend)
 
-An estimate's `explanation_factors` are saved with that prediction. The student history endpoint returns them beside each prediction. Signed-in Advisors and Administrators can also request one prediction's explanation using `GET /predictions/{prediction_id}/explanation`; the response includes the prediction ID, student ID, model version, predicted outcome, generation time, predicted-class probability, method, and stored factors. This endpoint reads the saved explanation and does not recompute it. The v0.3.0 predictor returns ranked SHAP TreeExplainer factors with original allowlisted feature names, raw values, signed contributions and direction. Call `predict_student(features, student_id="STU0001")` from Python for an individual result. Install SHAP and provide the matching 100-row background companion under `models/<model_version_id>/explainability/`; its metadata must bind it to the model checksum and feature schema. Missing/incompatible artifacts or reconstruction error above `1e-5` prevent a new prediction from being saved. The response is scoped to the selected saved prediction so an explanation cannot be accidentally attached to another history item.
+An estimate's `explanation_factors` are saved with that prediction. The student history endpoint returns them beside each prediction. Signed-in Advisors and Administrators can also request one prediction's explanation using `GET /predictions/{prediction_id}/explanation`; the response includes the prediction ID, student ID, model version, predicted outcome, generation time, predicted-class probability, method, and stored factors. This endpoint reads the saved explanation and does not recompute it. The v0.3.0 predictor returns ranked SHAP TreeExplainer factors with original allowlisted feature names, raw values, signed contributions and direction. Call `predict_student(features, student_id="STU0001")` from Python for an individual result. Install SHAP and provide the matching 100-row background companion under `models/<model_version_id>/explainability/`; its metadata must bind it to the model checksum and feature schema. Missing/incompatible artifacts or reconstruction error above `5e-5` prevent a new prediction from being saved. The response is scoped to the selected saved prediction so an explanation cannot be accidentally attached to another history item.
 
 The `predict_student` call returns the prediction and explanation together. It does not make a new student record or use an identity as a model feature. Use a synthetic ID in local examples. The global CLI command and its output directory are documented in [`docs/ml_documentation.md` §9.2](../docs/ml_documentation.md#92-global-shap-feature-importance). Both workflows require the exact registered model artifact; individual prediction also requires its checksum-matched background companion.
 
@@ -114,6 +114,34 @@ The API reads the generated `global_feature_importance.json` under the registere
 ```
 
 Values in examples are illustrative. Global values are cohort-level model importance, not causal effects or student-level recommendations. No database schema change is needed: the individual endpoint reads existing prediction rows, and global importance is read from the versioned JSON export.
+
+## v0.4.0 follow-up and decision APIs
+
+Signed-in Advisors can create and update follow-ups. Signed-in Advisors and Administrators can view a student's follow-up history; Administrator updates are denied.
+
+```http
+POST /students/STU0001/follow-ups
+PATCH /follow-ups/{action_id}
+GET /students/STU0001/follow-ups
+```
+
+Create a follow-up with an active assignee user ID, action type, initial note, and ISO `YYYY-MM-DD` due date. A prediction link is optional and must belong to the same student. Creation starts at `Open`; status updates must follow `Open -> In progress -> Resolved -> Closed`. A request may add a note, change status, or do both. Invalid transitions and updates to a closed action are rejected without changing the saved action.
+
+The response contains the current action and append-only `history` entries. Creation, status changes, and note additions are retained; creation and updates also write audit events.
+
+Advisors can also record a human decision on an existing prediction:
+
+```http
+POST /predictions/{prediction_id}/accept
+POST /predictions/{prediction_id}/override
+POST /predictions/{prediction_id}/dismiss
+```
+
+Each prediction can receive one review. Acceptance records the original class as `human_reviewed_outcome`; an override requires a nonblank reason and one of `Dropout`, `Enrolled`, or `Graduate`; dismissal requires a nonblank reason and has no human-reviewed outcome. A repeated review returns 409. The original class, probabilities, model version, prediction ID, timestamp, and explanation remain immutable. Review data is stored separately in `prediction_reviews`, returned in prediction history as a nested `review`, and paired transactionally with an audit event. Legacy `decision_status`, `override_outcome`, `decision_reason`, and `decision_at` response fields are derived compatibility values.
+
+Existing legacy Overridden and Dismissed rows are migrated into `prediction_reviews` during database initialization. The original prediction fields are not rewritten. Follow-up create/update operations only modify follow-up records and their append-only status history; a prediction link remains an immutable ID reference.
+
+On the Student Prediction page, Advisors can select a saved prediction, see the original model class/probabilities alongside the separate review action and human-reviewed outcome, and accept, override, or dismiss a pending prediction. Advisors can create follow-up actions, append notes, and advance statuses through the allowed sequence. Advisors and Administrators can view follow-up status/history.
 
 ## Load student records
 

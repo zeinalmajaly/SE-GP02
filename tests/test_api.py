@@ -550,6 +550,7 @@ def test_latest_explanation_matches_most_recent_prediction(
             "feature_name": "Age at enrollment",
             "feature_value": "22",
             "contribution": 0.32,
+            "explanation_method": "SHAP TreeExplainer",
             "summary": "Associated with the Dropout estimate.",
         }
     ]

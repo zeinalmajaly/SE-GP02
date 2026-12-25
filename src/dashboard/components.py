@@ -393,9 +393,9 @@ def prediction_explanation(prediction: Mapping[str, Any]) -> None:
     st.markdown("### Why This Prediction?")
     st.markdown("#### Model Explanation")
     st.caption(
-        "SHAP compares this student's details with a reference set of students called the SHAP "
-        "background baseline. Each contribution shows how one feature shifts the model's predicted "
-        "outcome probability from that baseline."
+        "SHAP's tree-path explanation compares this student's details with the model's expected "
+        "value. Each contribution shows how one feature shifts the model's predicted outcome "
+        "probability from that baseline."
     )
     st.caption("Neither explanation proves that a feature causes a student to drop out or graduate.")
 

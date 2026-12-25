@@ -160,7 +160,7 @@ def test_prediction_explanation_uses_plain_language_groups_and_sorted_factors(mo
     assert "#### Factors Decreasing the Predicted Probability" in headings
     feature_labels = [column.markdown.call_args.args[0] for column in columns if column.markdown.called]
     assert feature_labels == ["**Larger increase**", "**Smaller increase**", "**Decrease**", "**No change**"]
-    assert any("SHAP background baseline" in caption for caption in captions)
+    assert any("tree-path explanation" in caption for caption in captions)
     assert any("Neither explanation proves" in caption for caption in captions)
     assert all(column.metric.call_args.args[0] == "SHAP Contribution" for column in columns if column.metric.called)
     assert any(column.caption.call_args.args[0].startswith("Feature Value:") for column in columns if column.caption.called)

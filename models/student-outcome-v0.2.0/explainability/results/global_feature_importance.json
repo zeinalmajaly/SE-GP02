@@ -45,18 +45,10 @@
     "random_seed": 42,
     "records": 664,
     "retrieval_metadata": {
-      "duplicate_source_records": 0,
-      "local_path": "data/raw/data.csv",
-      "missing_feature_values": 0,
+      "feature_count": 26,
       "records": 4424,
-      "sha256": "a1b1a6531bbb93a5c7fdf0093b47172776652a4ffb12342fb79655c85b74801b",
-      "source": "UCI Machine Learning Repository dataset 697, local CSV",
-      "source_feature_count": 36,
-      "target_counts": {
-        "Dropout": 1421,
-        "Enrolled": 794,
-        "Graduate": 2209
-      },
+      "source": "UCI Machine Learning Repository dataset 697, live fetch",
+      "target_column": "Target",
       "uci_dataset_id": 697
     },
     "source": "UCI dataset 697, v0.2.0 held-out test feature partition",
@@ -66,266 +58,266 @@
   "features": [
     {
       "by_outcome": {
-        "Dropout": 0.08287949518372993,
-        "Enrolled": 0.032661466599237805,
-        "Graduate": 0.1031849752798446
+        "Dropout": 0.0822478884012689,
+        "Enrolled": 0.03349433263422932,
+        "Graduate": 0.09777596405291804
       },
       "feature_name": "Curricular units 1st sem (approved)",
-      "mean_absolute_contribution": 0.07290864568760412,
+      "mean_absolute_contribution": 0.07117272836280542,
       "rank": 1
     },
     {
       "by_outcome": {
-        "Dropout": 0.04464299914993334,
-        "Enrolled": 0.023140601629017803,
-        "Graduate": 0.05552063027608536
+        "Dropout": 0.050654035895333176,
+        "Enrolled": 0.02860445576390797,
+        "Graduate": 0.05436409728412241
       },
       "feature_name": "Curricular units 1st sem (grade)",
-      "mean_absolute_contribution": 0.04110141035167884,
+      "mean_absolute_contribution": 0.04454086298112119,
       "rank": 2
     },
     {
       "by_outcome": {
-        "Dropout": 0.05737961318579382,
-        "Enrolled": 0.02112931091408516,
-        "Graduate": 0.03632976926725657
+        "Dropout": 0.05327898364833735,
+        "Enrolled": 0.022088961670313233,
+        "Graduate": 0.031216380398086208
       },
       "feature_name": "Tuition fees up to date",
-      "mean_absolute_contribution": 0.03827956445571185,
+      "mean_absolute_contribution": 0.035528108572245594,
       "rank": 3
     },
     {
       "by_outcome": {
-        "Dropout": 0.02003011935687269,
-        "Enrolled": 0.019437749256246327,
-        "Graduate": 0.03920958376711449
+        "Dropout": 0.015204420982059878,
+        "Enrolled": 0.03276802184687651,
+        "Graduate": 0.033659030153649884
       },
-      "feature_name": "Scholarship holder",
-      "mean_absolute_contribution": 0.026225817460077835,
+      "feature_name": "Curricular units 1st sem (evaluations)",
+      "mean_absolute_contribution": 0.027210490994195424,
       "rank": 4
     },
     {
       "by_outcome": {
-        "Dropout": 0.011716856551820368,
-        "Enrolled": 0.03025030642575691,
-        "Graduate": 0.031711562464036946
+        "Dropout": 0.020716716891264274,
+        "Enrolled": 0.018421664853401715,
+        "Graduate": 0.038887511409174326
       },
-      "feature_name": "Curricular units 1st sem (evaluations)",
-      "mean_absolute_contribution": 0.024559575147204738,
+      "feature_name": "Scholarship holder",
+      "mean_absolute_contribution": 0.026008631051280106,
       "rank": 5
     },
     {
       "by_outcome": {
-        "Dropout": 0.02270628508373047,
-        "Enrolled": 0.012144343929376215,
-        "Graduate": 0.020870603122646957
+        "Dropout": 0.028228449650999573,
+        "Enrolled": 0.014875897360925667,
+        "Graduate": 0.023458974526839083
       },
       "feature_name": "Application mode",
-      "mean_absolute_contribution": 0.018573744045251212,
+      "mean_absolute_contribution": 0.022187773846254772,
       "rank": 6
     },
     {
       "by_outcome": {
-        "Dropout": 0.015038462723662896,
-        "Enrolled": 0.01616555572322411,
-        "Graduate": 0.023143491719958616
+        "Dropout": 0.017218522258230867,
+        "Enrolled": 0.01778590689584213,
+        "Graduate": 0.025075730691482345
       },
       "feature_name": "Course",
-      "mean_absolute_contribution": 0.018115836722281873,
+      "mean_absolute_contribution": 0.020026719948518446,
       "rank": 7
     },
     {
       "by_outcome": {
-        "Dropout": 0.013914342166939228,
-        "Enrolled": 0.0033076200177711624,
-        "Graduate": 0.013052736335502387
+        "Dropout": 0.015014401435623567,
+        "Enrolled": 0.003707469907747814,
+        "Graduate": 0.013263789360992576
       },
       "feature_name": "Debtor",
-      "mean_absolute_contribution": 0.01009156617340426,
+      "mean_absolute_contribution": 0.010661886901454651,
       "rank": 8
     },
     {
       "by_outcome": {
-        "Dropout": 0.00761478762381632,
-        "Enrolled": 0.008958298759794254,
-        "Graduate": 0.008554673826910813
+        "Dropout": 0.006585755943144403,
+        "Enrolled": 0.011272972234788075,
+        "Graduate": 0.01155218719172252
       },
       "feature_name": "Curricular units 1st sem (enrolled)",
-      "mean_absolute_contribution": 0.008375920070173796,
+      "mean_absolute_contribution": 0.009803638456551666,
       "rank": 9
     },
     {
       "by_outcome": {
-        "Dropout": 0.005298439018868837,
-        "Enrolled": 0.007396801349978678,
-        "Graduate": 0.01011405343512719
+        "Dropout": 0.006265289105051854,
+        "Enrolled": 0.008444425510949616,
+        "Graduate": 0.011081887717507332
       },
       "feature_name": "Previous qualification (grade)",
-      "mean_absolute_contribution": 0.007603097934658236,
+      "mean_absolute_contribution": 0.008597200777836267,
       "rank": 10
     },
     {
       "by_outcome": {
-        "Dropout": 0.007750735045843985,
-        "Enrolled": 0.00782013548896767,
-        "Graduate": 0.006466463407961684
+        "Dropout": 0.006297673319936162,
+        "Enrolled": 0.00779614771941781,
+        "Graduate": 0.010407581099558067
       },
-      "feature_name": "Mother's occupation",
-      "mean_absolute_contribution": 0.007345777980924446,
+      "feature_name": "Admission grade",
+      "mean_absolute_contribution": 0.008167134046304014,
       "rank": 11
     },
     {
       "by_outcome": {
-        "Dropout": 0.005654394155963828,
-        "Enrolled": 0.008644814128134887,
-        "Graduate": 0.004262742998210831
+        "Dropout": 0.007522249805687023,
+        "Enrolled": 0.008685378367858465,
+        "Graduate": 0.007416788710192677
       },
-      "feature_name": "Unemployment rate",
-      "mean_absolute_contribution": 0.006187317094103181,
+      "feature_name": "Mother's occupation",
+      "mean_absolute_contribution": 0.007874805627912722,
       "rank": 12
     },
     {
       "by_outcome": {
-        "Dropout": 0.006396493574862336,
-        "Enrolled": 0.006527724547049414,
-        "Graduate": 0.005437812165076068
+        "Dropout": 0.007136942982558162,
+        "Enrolled": 0.007789016186483173,
+        "Graduate": 0.006683326716303564
       },
       "feature_name": "Mother's qualification",
-      "mean_absolute_contribution": 0.006120676762329272,
+      "mean_absolute_contribution": 0.007203095295114967,
       "rank": 13
     },
     {
       "by_outcome": {
-        "Dropout": 0.005124581214062726,
-        "Enrolled": 0.005518649623451561,
-        "Graduate": 0.007223744533823092
+        "Dropout": 0.0065286446255123495,
+        "Enrolled": 0.009534925861118664,
+        "Graduate": 0.004651382209616255
       },
-      "feature_name": "Admission grade",
-      "mean_absolute_contribution": 0.005955658457112459,
+      "feature_name": "Unemployment rate",
+      "mean_absolute_contribution": 0.006904984232082423,
       "rank": 14
     },
     {
       "by_outcome": {
-        "Dropout": 0.005535511970294642,
-        "Enrolled": 0.005324868376620582,
-        "Graduate": 0.004627186680500937
+        "Dropout": 0.009628527853146033,
+        "Enrolled": 0.006531671958511949,
+        "Graduate": 0.004267928617438521
       },
-      "feature_name": "Father's qualification",
-      "mean_absolute_contribution": 0.0051625223424720534,
+      "feature_name": "Previous qualification",
+      "mean_absolute_contribution": 0.0068093761430321675,
       "rank": 15
     },
     {
       "by_outcome": {
-        "Dropout": 0.007080070241976221,
-        "Enrolled": 0.005031495997565077,
-        "Graduate": 0.0033659853119029537
+        "Dropout": 0.005548922599135177,
+        "Enrolled": 0.007119659406364032,
+        "Graduate": 0.005927841611148757
       },
-      "feature_name": "Previous qualification",
-      "mean_absolute_contribution": 0.005159183850481417,
+      "feature_name": "Father's occupation",
+      "mean_absolute_contribution": 0.006198807872215988,
       "rank": 16
     },
     {
       "by_outcome": {
-        "Dropout": 0.005115803659924949,
-        "Enrolled": 0.005781473082599989,
-        "Graduate": 0.004350992155113584
+        "Dropout": 0.005819478235890544,
+        "Enrolled": 0.006487965758860202,
+        "Graduate": 0.005597082192934455
       },
-      "feature_name": "Father's occupation",
-      "mean_absolute_contribution": 0.00508275629921284,
+      "feature_name": "Father's qualification",
+      "mean_absolute_contribution": 0.005968175395895067,
       "rank": 17
     },
     {
       "by_outcome": {
-        "Dropout": 0.0036775460755373917,
-        "Enrolled": 0.004101255160018261,
-        "Graduate": 0.003369567969421156
+        "Dropout": 0.004240603828501521,
+        "Enrolled": 0.005656185413492917,
+        "Graduate": 0.003939769078837705
       },
       "feature_name": "GDP",
-      "mean_absolute_contribution": 0.0037161230683256025,
+      "mean_absolute_contribution": 0.004612186106944047,
       "rank": 18
     },
     {
       "by_outcome": {
-        "Dropout": 0.0029599809848720173,
-        "Enrolled": 0.0038784498138819423,
-        "Graduate": 0.003691328229307489
+        "Dropout": 0.002976066516143136,
+        "Enrolled": 0.004633410828276778,
+        "Graduate": 0.0039897672995570085
       },
       "feature_name": "Inflation rate",
-      "mean_absolute_contribution": 0.003509919676020483,
+      "mean_absolute_contribution": 0.003866414881325641,
       "rank": 19
     },
     {
       "by_outcome": {
-        "Dropout": 0.002392317885007673,
-        "Enrolled": 0.003748018137829845,
-        "Graduate": 0.0027261806959443706
+        "Dropout": 0.002049493794994336,
+        "Enrolled": 0.004264523536939193,
+        "Graduate": 0.00357690295089156
       },
       "feature_name": "Application order",
-      "mean_absolute_contribution": 0.0029555055729272965,
+      "mean_absolute_contribution": 0.003296973427608363,
       "rank": 20
     },
     {
       "by_outcome": {
-        "Dropout": 0.003218545329067283,
-        "Enrolled": 0.002924676767909633,
-        "Graduate": 0.001344490439599217
+        "Dropout": 0.0031680859236295923,
+        "Enrolled": 0.0034082929805856416,
+        "Graduate": 0.0018941719688766864
       },
       "feature_name": "Curricular units 1st sem (credited)",
-      "mean_absolute_contribution": 0.002495904178858711,
+      "mean_absolute_contribution": 0.0028235169576973067,
       "rank": 21
     },
     {
       "by_outcome": {
-        "Dropout": 0.002320971777328354,
-        "Enrolled": 0.0021714607987398113,
-        "Graduate": 0.001958267785839392
+        "Dropout": 0.002223744904826788,
+        "Enrolled": 0.002388756853971129,
+        "Graduate": 0.0021879445459069523
       },
       "feature_name": "Displaced",
-      "mean_absolute_contribution": 0.0021502334539691857,
+      "mean_absolute_contribution": 0.002266815434901623,
       "rank": 22
     },
     {
       "by_outcome": {
-        "Dropout": 0.0011588998591689935,
-        "Enrolled": 0.0017634747551959749,
-        "Graduate": 0.00263047131954093
+        "Dropout": 0.0012223596945244854,
+        "Enrolled": 0.001721540148905136,
+        "Graduate": 0.0025937967394072474
       },
       "feature_name": "Curricular units 1st sem (without evaluations)",
-      "mean_absolute_contribution": 0.0018509486446352992,
+      "mean_absolute_contribution": 0.001845898860945623,
       "rank": 23
     },
     {
       "by_outcome": {
-        "Dropout": 0.0006674184548200634,
-        "Enrolled": 0.0010972366069312482,
-        "Graduate": 0.001134993034193075
+        "Dropout": 0.001039564928917469,
+        "Enrolled": 0.0015722368528088037,
+        "Graduate": 0.0013442191800103096
       },
       "feature_name": "Daytime/evening attendance",
-      "mean_absolute_contribution": 0.0009665493653147955,
+      "mean_absolute_contribution": 0.001318673653912194,
       "rank": 24
     },
     {
       "by_outcome": {
-        "Dropout": 0.00031970648332801737,
-        "Enrolled": 0.00034774215189331385,
-        "Graduate": 0.00022523274540628605
+        "Dropout": 0.0003860060486933865,
+        "Enrolled": 0.00045629314521709316,
+        "Graduate": 0.00021539516108980302
       },
       "feature_name": "International",
-      "mean_absolute_contribution": 0.00029756046020920575,
+      "mean_absolute_contribution": 0.00035256478500009426,
       "rank": 25
     },
     {
       "by_outcome": {
-        "Dropout": 3.259032765394468e-05,
-        "Enrolled": 3.754423870480857e-05,
-        "Graduate": 5.493334825922412e-05
+        "Dropout": 0.0001101633303294193,
+        "Enrolled": 0.00017861282635210296,
+        "Graduate": 0.00020607318491880117
       },
       "feature_name": "Educational special needs",
-      "mean_absolute_contribution": 4.168930487265912e-05,
+      "mean_absolute_contribution": 0.00016494978053344114,
       "rank": 26
     }
   ],
-  "generated_at": "2026-12-24T00:34:40.130373+00:00",
+  "generated_at": "2026-12-25T00:07:17.891668+00:00",
   "method": "SHAP TreeExplainer",
   "model_artifact_sha256": "8e1206e822c759e2fa62d9e6fbba9c038aa964d7a3a61d01e5459d1d7a2f462b",
   "model_version_id": "student-outcome-v0.2.0",

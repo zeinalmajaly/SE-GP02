@@ -163,8 +163,8 @@ def explain_prediction(
     """Explain one predicted class probability using the already-loaded pipeline.
 
     The returned contribution is positive when it raises the selected class's
-    model probability relative to SHAP's background baseline and negative when
-    it lowers it. Contributions describe model behavior, not causation.
+    model probability relative to Tree SHAP's expected-value baseline and
+    negative when it lowers it. Contributions describe model behavior, not causation.
     """
     if not isinstance(student_id, str) or not student_id.strip():
         raise ExplanationError("A student identifier is required for an individual explanation.")

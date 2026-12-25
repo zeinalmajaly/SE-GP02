@@ -14,11 +14,11 @@ Run the tracked test suite (the local `models/` directory may be unavailable in 
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-**Latest full-suite run:** 69 passed, 2 failed on 2026-12-22. The failures are the real v0.2.0 artifact integration tests, blocked because the local model metadata/artifacts are unavailable (`PermissionError` reading `models/student-outcome-v0.2.0/metadata.json`). Three dependency deprecation warnings were reported. See [v0.3.0 explainability evaluation](explainability_evaluation.md) for the exact command and details.
+**Latest full-suite run:** 76 passed on 2026-12-25. The real v0.2.0 artifact and matching SHAP background are available, and the real-model prediction/explanation integration tests pass. Four dependency deprecation warnings were reported. See [v0.3.0 explainability evaluation](explainability_evaluation.md) for the exact command and details.
 
-**Focused explainability run:** 8 passed on 2026-12-22 (`tests/test_explainability.py`). Synthetic fixtures cover individual and global contribution behavior, probability-space additivity with `1e-5` absolute tolerance, multiclass outputs, schema mapping, model consistency, errors and deterministic repetition. A deterministic TreeExplainer test double is used; real SHAP plus the saved v0.2.0 artifact/background integration remains unverified.
+**Focused explainability run:** 8 passed on 2026-12-25 (`tests/test_explainability.py`). Synthetic fixtures cover individual and global contribution behavior, exact tree-path additivity with `5e-5` absolute tolerance, multiclass outputs, schema mapping, model consistency, errors and deterministic repetition. The real published model and matching background are also exercised by the predictor/API integration tests.
 
-**Focused API/dashboard run:** 25 passed on 2026-12-22 (`tests/test_api.py tests/test_dashboard_frontend.py`), including a real-model prediction through the API, persisted history retrieval, role denial, model error handling, and the dashboard's authenticated history request.
+**Focused API/dashboard run:** 25 passed on 2026-12-25 (`tests/test_api.py tests/test_dashboard_frontend.py`), including a real-model prediction through the API, persisted history retrieval, role denial, model error handling, and the dashboard's authenticated history request.
 
 The suite includes:
 

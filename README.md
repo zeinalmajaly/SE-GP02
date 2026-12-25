@@ -73,8 +73,50 @@ The v0.1.0 backend setup, database schema, account creation, and API instruction
 ### v0.3.0 explainability
 
 The selected method is exact tree-path-dependent SHAP TreeExplainer for the registered v0.2.0 Random Forest pipeline. Individual factors explain the predicted-class probability and are stored with the matching prediction and model version. Offline global importance equally averages each class's mean absolute source-feature SHAP value. Both are decision-support information; they do not describe causal effects or make student decisions. See the [method comparison](docs/explainability_method_comparison.md), [architecture and workflows](docs/explainability_design.md), [API and run instructions](src/README.md#v030-explanation-api-endpoints), and [executed evaluation](docs/explainability_evaluation.md). The trained model and matching checksum-bound SHAP background must be available locally to run real artifact inference or generate global exports.
+### v0.3.0 Explainability Testing and Validation
+
+Additional automated integration tests were introduced to
+verify the reliability and consistency of prediction explanations.
+
+#### Validation Coverage
+
+- EXP-01: Student explanation isolation.
+- EXP-02: Historical explanation preservation.
+- EXP-03: Latest prediction explanation retrieval.
+- EXP-04: Non-causation disclaimer verification.
+
+#### Running the Tests
+
+Install the required dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Execute the automated validation suite:
+
+```bash
+python -m pytest tests/test_explainability.py tests/test_api.py tests/test_dashboard_frontend.py tests/test_predictor.py -v
+```
+
+#### Testing Results
+
+The initial execution recorded 49 passed tests and one failure.
+Missing explanation metadata in a test fixture was corrected,
+and the subsequent regression testing workflow passed.
+
+#### Supporting Documentation
+
+- [Explainability Validation Report](docs/v0.3.0_explainability_validation_report.md)
+- [Traceability Matrix](docs/traceability_matrix.md)
+- [AI Development Log](docs/ai_development_log.md)
+- [Updated Class Diagram](uml/class_diagram.drawio)
+- [Updated Sequence Diagram](uml/sequences/17_generate_prediction_explanation.drawio)
+- [Automated Testing Workflow](.github/workflows/explainability-tests.yml)
+- [Successful Test Execution](https://github.com/zeinalmajaly/SE-GP02/actions/runs/51818312248)
 
 ## 6. Contributions
+
 
 | Member | Main responsibility | Commits |
 |---|---|---|
@@ -82,5 +124,6 @@ The selected method is exact tree-path-dependent SHAP TreeExplainer for the regi
 | Randa Altajee | use case description, use case diagram, sequence diagram and activity diagram | `13` |
 | Ahmed Sabri | Architecture, C4 diagrams, class diagram, ERD, and v0.1.0 backend/database work | `19` |
 | Nicole Ansara | incremental develpoment plan and traceability matrix  | `6` |
+
 
 Commit count alone does not determine contribution quality. Members also review AI-generated output on a rotating basis; see [docs/ai_development_log.md](docs/ai_development_log.md).

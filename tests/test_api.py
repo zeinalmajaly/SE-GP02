@@ -476,7 +476,7 @@ def test_explanations_are_isolated_between_students(
     assert data_b["explanation_factors"] == factors_b
 
     assert data_a["explanation_factors"] != data_b["explanation_factors"]
-    def test_previous_explanation_remains_unchanged(
+def test_previous_explanation_remains_unchanged(
     api_client: TestClient,
 ) -> None:
     """EXP-02: New predictions must preserve earlier explanations."""

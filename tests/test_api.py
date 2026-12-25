@@ -476,3 +476,67 @@ def test_explanations_are_isolated_between_students(
     assert data_b["explanation_factors"] == factors_b
 
     assert data_a["explanation_factors"] != data_b["explanation_factors"]
+    def test_previous_explanation_remains_unchanged(
+    api_client: TestClient,
+) -> None:
+    """EXP-02: New predictions must preserve earlier explanations."""
+
+    original_factors = [
+        {
+            "feature_name": "Age at enrollment",
+            "feature_value": "21",
+            "contribution": 0.30,
+            "summary": "Associated with the Dropout estimate.",
+        }
+    ]
+
+    original_id = save_test_prediction(original_factors)
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    url = f"/predictions/{original_id}/explanation"
+
+    before = api_client.get(url, headers=headers)
+    assert before.status_code == 200
+
+    new_factors = [
+        {
+            "feature_name": "Admission grade",
+            "feature_value": "160",
+            "contribution": 0.45,
+            "summary": "Associated with the Graduate estimate.",
+        }
+    ]
+
+    with get_connection() as connection:
+        new_id = create_prediction(
+            connection,
+            student_id="STU001",
+            requested_by_user_id=1,
+            model_version_id="explanation-test-model",
+            predicted_outcome="Graduate",
+            probabilities={
+                "Dropout": 0.1,
+                "Enrolled": 0.2,
+                "Graduate": 0.7,
+            },
+            explanation_factors=new_factors,
+        )
+        connection.commit()
+
+    after = api_client.get(url, headers=headers)
+
+    assert after.status_code == 200
+    assert original_id != new_id
+    assert before.json() == after.json()
+    assert after.json()["explanation_factors"] == original_factors
+
+    new_response = api_client.get(
+        f"/predictions/{new_id}/explanation",
+        headers=headers,
+    )
+
+    assert new_response.status_code == 200
+    assert new_response.json()["explanation_factors"] == new_factors

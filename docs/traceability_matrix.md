@@ -27,11 +27,11 @@ Structure follows `docs/requirements.md` exactly: the same section grouping (5.1
 |---|---|---|---|---|---|---|---|
 | FR-11 | Train and evaluate model | The system shall provide a reproducible way for the project team to train and evaluate a model on the UCI dataset, reporting at least macro-F1, per-class recall, and a confusion matrix. | `uml/c4_container.drawio` (Model Training Pipeline); `uml/erd.drawio` (MODEL_VERSION metrics and provenance); `uml/class_diagram.drawio` (ModelVersion); `docs/ml_documentation.md` §§3–8; `docs/model_evaluation.md` | v0.2.0-design → v0.2.0-model | `src/ml/preprocessing.py`, `src/ml/train.py`, `src/ml/evaluate.py` | Recorded comparison, classification reports and confusion matrices; `tests/test_preprocessing.py`; `tests/test_evaluate.py` (10 focused ML tests pass) | Training and evaluation implemented; local run completed |
 | FR-12 | Publish model version | The system shall allow the team to publish a versioned model file for use by the prediction service. | `uml/c4_container.drawio` (Model Artifact Store); `uml/erd.drawio` (MODEL_VERSION artifact, checksum, provenance); `docs/ml_documentation.md` §8; `docs/model_evaluation.md` | v0.2.0-design → v0.2.0-model | `src/ml/publish.py`, `src/ml/train.py`, `models/`, `src/db/predictions.py` | `tests/test_publish.py`; `tests/test_predictor.py::test_registered_project_artifact_returns_real_model_probabilities` | Publisher, local registry selection, checksum verification, and model loading implemented and tested |
-| FR-13 | Request estimate | The system shall allow an Advisor to request an outcome estimate for an individual student using the published model. | `uml/use_case.puml` (Request outcome estimate); `uml/sequences/07_request_outcome_estimate.drawio`; `docs/use_cases.md`; `docs/ml_documentation.md` §9; `docs/requirements.md` §4 | v0.2.0-design → v0.2.0 | `src/api` (prediction endpoint), `src/dashboard`, prediction service | `tests/test_api.py::test_prediction_api_runs_published_model_and_persists_real_result`; `tests/test_api.py::test_administrator_cannot_request_a_prediction` | Advisor request and Admin denial tested through the API with the published model and database |
+| FR-13 | Request estimate | The system shall allow an Advisor to request an outcome estimate for an individual student using the published model. | `uml/use_case.puml` (Request outcome estimate); `uml/sequences/07_request_outcome_estimate.drawio`; `docs/use_cases.md`; `docs/ml_documentation.md` §9; `docs/requirements.md` §4 | v0.2.0-design → v0.2.0 | `src/api` (prediction endpoint), `src/dashboard`, prediction service | `tests/test_api.py::test_prediction_api_runs_published_model_and_persists_real_result`; `tests/test_api.py::test_administrator_cannot_request_a_prediction` | Administrator denial passed. Real-model Advisor prediction returned HTTP 503 in GitHub Actions run #1. Corrective action pending (DEF-02). |
 | FR-14 | Display estimate | The system shall present the estimate as one of Dropout, Enrolled, or Graduate. | `uml/sequences/07_request_outcome_estimate.drawio`; `uml/class_diagram.drawio` (OutcomeClass); `uml/erd.drawio` (PREDICTION.predicted_outcome); `docs/ml_documentation.md` §9 | v0.2.0-design → v0.2.0 | `src/api`, `src/dashboard` | `tests/test_api.py::test_prediction_api_runs_published_model_and_persists_real_result` | API outcome is tested; dashboard result display is implemented, manual UI review remains |
 | FR-15 | Display probabilities | The system shall display the probability of each outcome class alongside the estimate. | `uml/sequences/07_request_outcome_estimate.drawio`; `uml/erd.drawio` (three class probability fields); `docs/ml_documentation.md` §9 | v0.2.0-design → v0.2.0 | `src/api`, `src/db`, `src/dashboard` | `tests/test_api.py::test_prediction_api_runs_published_model_and_persists_real_result`; `tests/test_predictor.py::test_registered_project_artifact_returns_real_model_probabilities` | Model/API probability values and their sum are tested; dashboard chart is implemented, manual UI review remains |
 | FR-16 | Display model version | The system shall display the model version and the time of generation with every estimate. | `uml/sequences/07_request_outcome_estimate.drawio`; `uml/erd.drawio` (PREDICTION.model_version_id, generated_at); `docs/architecture.md` §4.4 | v0.2.0-design → v0.2.0 | `src/api`, `src/db`, `src/dashboard` | `tests/test_api.py::test_prediction_api_runs_published_model_and_persists_real_result` | Version and timestamp are returned and persisted; dashboard captions are implemented |
-| FR-17 | Decision-support disclaimer | The system shall label every displayed estimate as decision-support information and state that it is not an automatic decision about the student. | `uml/sequences/07_request_outcome_estimate.drawio`; `docs/architecture.md` §4.1, §8; `docs/use_cases.md`; `docs/ml_documentation.md` §§1, 4 | v0.2.0-design → v0.2.0 | `src/api`, `src/dashboard` | `tests/test_api.py::test_prediction_api_saves_model_response_and_returns_it_in_history` | API response and dashboard display both include the notice |
+| FR-17 | Decision-support disclaimer | The system shall label every displayed estimate as decision-support information and state that it is not an automatic decision about the student. | `uml/sequences/07_request_outcome_estimate.drawio`; `docs/architecture.md` §4.1, §8; `docs/use_cases.md`; `docs/ml_documentation.md` §§1, 4 | v0.2.0-design → v0.2.0 | `src/api`, `src/dashboard` | `tests/test_api.py::test_prediction_api_saves_model_response_and_returns_it_in_history` | API disclaimer verified using a simulated model. Dashboard verification pending. |
 | FR-18 | Prediction history | The system shall store each generated estimate and display the previous estimates for a student. | `uml/use_case.puml`; `uml/erd.drawio` (PREDICTION); `docs/use_cases.md`; `docs/ml_documentation.md` §9 | v0.2.0-design → v0.2.0 | `src/db`, `src/api`, `src/dashboard` | `tests/test_api.py::test_prediction_api_runs_published_model_and_persists_real_result`; `tests/test_dashboard_frontend.py::test_all_protected_api_calls_send_bearer_token` | API persists and returns history; dashboard now loads saved history for the selected student |
 | FR-19 | Review, override, or dismiss estimate | The system shall allow an Advisor to accept, override, or dismiss an estimate, retain the original estimate, and require a reason for override/dismissal. | `uml/sequences/08_override_dismiss_estimate.drawio`; `docs/v0.4.0_prediction_integrity.md`; implemented `prediction_reviews` schema | v0.1.0-design; v0.4.0-design → v0.4.0 | `src/api/main.py`; `src/db/database.py`; `src/db/workflow.py`; `src/db/predictions.py`; `src/dashboard/app.py`; `src/dashboard/api_client.py` | Synthetic backend/dashboard flow in `tests/test_workflow.py`; separate rendering/client checks in `tests/test_dashboard_frontend.py` | Backend and dashboard workflow implemented. Focused backend/dashboard run: 37 passed. Manual browser review and full-suite real-model checks are blocked by unavailable local model metadata. |
  
@@ -101,3 +101,56 @@ Taken from the Plan table in `docs/incremental_development_plan.md`.
 | v0.5.0-design | FR-25..FR-30 |
 | v0.5.0 | FR-25..FR-30; NFR-06, NFR-08 (acceptance criteria) |
 | v1.0.0 | All FR and NFR; NFR-01, NFR-13, NFR-14, NFR-17 |
+## v0.2.0 Integration Testing and Verification
+
+**Responsible member:** Randa Altajee – Member 4
+
+**Testing framework:** Pytest and GitHub Actions
+
+### Requirements Verification
+
+| Requirement ID | Requirement | Test Reference | Verification Status |
+|---|---|---|---|
+| FR-01 | User authentication | TC-09 | Passed |
+| FR-13 | Request student outcome estimate | TC-03, TC-08 | Partially verified |
+| FR-14 | Display predicted outcome | TC-04 | UI verification pending |
+| FR-15 | Display prediction probabilities | TC-05, TC-06 | Partially verified |
+| FR-16 | Display model version and timestamp | TC-14, TC-15 | Partially verified |
+| FR-17 | Decision-support disclaimer | test_prediction_api_saves_model_response_and_returns_it_in_history | API notice verified with simulated model. UI verification pending. |
+| FR-18 | Prediction history and persistence | TC-12, TC-13, TC-16, TC-17 | API tests passed with simulated model |
+| FR-20 | Individual prediction explanation | Real-model integration tests | Failed – DEF-01 |
+| NFR-16 | Automated testing | GitHub Actions workflow | Implemented – failures pending resolution |
+
+### Additional Test Coverage
+
+| Test ID | Test Function | Status |
+|---|---|---|
+| TC-08 | test_prediction_for_nonexistent_student | Passed |
+| TC-09 | test_prediction_without_authentication | Passed |
+| TC-16 | test_failed_prediction_preserves_existing_history | Passed |
+| TC-17 | test_repeated_predictions_preserve_history | Passed |
+
+### Defect Traceability
+
+| Defect ID | Related Requirement | Description | Status |
+|---|---|---|---|
+| DEF-01 | FR-20 | SHAP probability reconstruction failure | Open |
+| DEF-02 | FR-13 | Real-model prediction returns HTTP 503 | Open |
+
+### Verification Evidence
+
+- [Prediction Test Plan](v0.2.0_prediction_test_plan.md)
+- [Integration Test Report](v0.2.0_integration_test_report.md)
+- [API Tests](../tests/test_api.py)
+- [Predictor Tests](../tests/test_predictor.py)
+- [Preprocessing Tests](../tests/test_preprocessing.py)
+- [Updated Sequence Diagram](../uml/sequences/07_request_outcome_estimate.drawio)
+- [GitHub Actions Test Run](https://github.com/zeinalmajaly/SE-GP02/actions/runs/51650236758)
+
+### Overall Verification Status
+
+32 automated tests were executed, with 30 passing and 2 failing.
+The recorded pass rate was 93.75%.
+
+Full integration acceptance remains pending until the identified
+defects are resolved and regression testing passes.

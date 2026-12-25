@@ -84,3 +84,71 @@ The selected method is exact tree-path-dependent SHAP TreeExplainer for the regi
 | Nicole Ansara | incremental develpoment plan and traceability matrix  | `6` |
 
 Commit count alone does not determine contribution quality. Members also review AI-generated output on a rotating basis; see [docs/ai_development_log.md](docs/ai_development_log.md).
+
+## v0.2.0 – Integration and Automated Testing
+
+### Testing Overview
+
+The v0.2.0 increment includes automated integration testing
+for the machine learning prediction service, FastAPI endpoints,
+authentication and SQLite database persistence.
+
+### Test Coverage
+
+- Data preprocessing and feature validation.
+- Machine learning model loading.
+- Prediction API responses.
+- Probability range and sum validation.
+- Authentication and role-based authorization.
+- Invalid and nonexistent student handling.
+- Unavailable model handling.
+- Prediction history and database persistence.
+- Preservation of existing predictions after failed requests.
+
+### Running Tests Locally
+
+Install the required dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Run the integration tests:
+
+```bash
+python -m pytest tests/test_api.py tests/test_predictor.py tests/test_preprocessing.py -v
+```
+
+### Continuous Integration
+
+GitHub Actions automatically executes the integration tests
+when changes are pushed to the integration testing branch
+or when pull requests target main or dev.
+
+Workflow: [Integration Tests](.github/workflows/integration-tests.yml)
+
+### Recorded Test Results
+
+| Metric | Result |
+|--------|--------|
+| Total tests | 32 |
+| Passed | 30 |
+| Failed | 2 |
+| Warnings | 4 |
+| Pass rate | 93.75% |
+
+Two real-model integration tests require further investigation
+due to SHAP probability reconstruction and prediction service
+availability errors.
+
+Integration acceptance remains pending corrective action
+and successful regression testing.
+
+### Testing Documentation
+
+- [Prediction Test Plan](docs/v0.2.0_prediction_test_plan.md)
+- [Integration Test Report](docs/v0.2.0_integration_test_report.md)
+- [Traceability Matrix](docs/traceability_matrix.md)
+- [AI Development Log](docs/ai_development_log.md)
+- [Prediction Sequence Diagram](uml/sequences/07_request_outcome_estimate.drawio)
+- [GitHub Actions Test Results](https://github.com/zeinalmajaly/SE-GP02/actions/runs/51650236758)

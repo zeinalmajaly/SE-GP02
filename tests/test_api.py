@@ -405,3 +405,208 @@ def test_prediction_api_maps_model_errors_and_saves_no_history(
     assert response.status_code == expected_status
     assert history.status_code == 200
     assert history.json() == []
+def test_explanations_are_isolated_between_students(
+    api_client: TestClient,
+) -> None:
+    """EXP-01: Each explanation must belong to the correct student."""
+
+    factors_a = [
+        {
+            "feature_name": "Age at enrollment",
+            "feature_value": "20",
+            "contribution": 0.25,
+            "summary": "Associated with the Dropout estimate.",
+        }
+    ]
+
+    factors_b = [
+        {
+            "feature_name": "Admission grade",
+            "feature_value": "150",
+            "contribution": 0.35,
+            "summary": "Associated with the Graduate estimate.",
+        }
+    ]
+
+    prediction_a = save_test_prediction(factors_a)
+
+    with get_connection() as connection:
+        prediction_b = create_prediction(
+            connection,
+            student_id="STU002",
+            requested_by_user_id=1,
+            model_version_id="explanation-test-model",
+            predicted_outcome="Graduate",
+            probabilities={
+                "Dropout": 0.1,
+                "Enrolled": 0.2,
+                "Graduate": 0.7,
+            },
+            explanation_factors=factors_b,
+        )
+        connection.commit()
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    response_a = api_client.get(
+        f"/predictions/{prediction_a}/explanation",
+        headers=headers,
+    )
+
+    response_b = api_client.get(
+        f"/predictions/{prediction_b}/explanation",
+        headers=headers,
+    )
+
+    assert response_a.status_code == 200
+    assert response_b.status_code == 200
+
+    data_a = response_a.json()
+    data_b = response_b.json()
+
+    assert data_a["student_id"] == "STU001"
+    assert data_b["student_id"] == "STU002"
+
+    assert data_a["prediction_id"] == prediction_a
+    assert data_b["prediction_id"] == prediction_b
+
+    assert data_a["explanation_factors"] == factors_a
+    assert data_b["explanation_factors"] == factors_b
+
+    assert data_a["explanation_factors"] != data_b["explanation_factors"]
+def test_previous_explanation_remains_unchanged(
+    api_client: TestClient,
+) -> None:
+    """EXP-02: New predictions must preserve earlier explanations."""
+
+    original_factors = [
+        {
+            "feature_name": "Age at enrollment",
+            "feature_value": "21",
+            "contribution": 0.30,
+            "summary": "Associated with the Dropout estimate.",
+        }
+    ]
+
+    original_id = save_test_prediction(original_factors)
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    url = f"/predictions/{original_id}/explanation"
+
+    before = api_client.get(url, headers=headers)
+    assert before.status_code == 200
+
+    new_factors = [
+        {
+            "feature_name": "Admission grade",
+            "feature_value": "160",
+            "contribution": 0.45,
+            "summary": "Associated with the Graduate estimate.",
+        }
+    ]
+
+    with get_connection() as connection:
+        new_id = create_prediction(
+            connection,
+            student_id="STU001",
+            requested_by_user_id=1,
+            model_version_id="explanation-test-model",
+            predicted_outcome="Graduate",
+            probabilities={
+                "Dropout": 0.1,
+                "Enrolled": 0.2,
+                "Graduate": 0.7,
+            },
+            explanation_factors=new_factors,
+        )
+        connection.commit()
+
+    after = api_client.get(url, headers=headers)
+
+    assert after.status_code == 200
+    assert original_id != new_id
+    assert before.json() == after.json()
+    assert after.json()["explanation_factors"] == original_factors
+
+    new_response = api_client.get(
+        f"/predictions/{new_id}/explanation",
+        headers=headers,
+    )
+
+    assert new_response.status_code == 200
+    assert new_response.json()["explanation_factors"] == new_factors
+def test_latest_explanation_matches_most_recent_prediction(
+    api_client: TestClient,
+) -> None:
+    """EXP-03: Return the most recent saved prediction explanation."""
+
+    latest_factors = [
+        {
+            "feature_name": "Age at enrollment",
+            "feature_value": "22",
+            "contribution": 0.32,
+            "explanation_method": "SHAP TreeExplainer",
+            "summary": "Associated with the Dropout estimate.",
+        }
+    ]
+
+    latest_id = save_test_prediction(latest_factors)
+
+    older_factors = [
+        {
+            "feature_name": "Admission grade",
+            "feature_value": "155",
+            "contribution": 0.40,
+            "summary": "Associated with the Graduate estimate.",
+        }
+    ]
+
+    with get_connection() as connection:
+        connection.execute(
+            """
+            INSERT INTO predictions (
+                prediction_id, student_id, requested_by_user_id,
+                model_version_id, predicted_outcome,
+                prob_dropout, prob_enrolled, prob_graduate,
+                explanation_factors_json, generated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "older-prediction",
+                "STU001",
+                1,
+                "explanation-test-model",
+                "Graduate",
+                0.1,
+                0.2,
+                0.7,
+                json.dumps(older_factors),
+                "2025-01-01T00:00:00.000Z",
+            ),
+        )
+        connection.commit()
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    response = api_client.get(
+        "/students/STU001/explanation",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["student_id"] == "STU001"
+    assert data["prediction_id"] == latest_id
+    assert data["predicted_class"] == "Dropout"
+    assert data["prediction_probability"] == pytest.approx(0.7)
+    assert data["explanation_factors"] == latest_factors
+    assert data["explanation_factors"] != older_factors

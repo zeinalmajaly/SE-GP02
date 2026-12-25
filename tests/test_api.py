@@ -405,3 +405,74 @@ def test_prediction_api_maps_model_errors_and_saves_no_history(
     assert response.status_code == expected_status
     assert history.status_code == 200
     assert history.json() == []
+def test_explanations_are_isolated_between_students(
+    api_client: TestClient,
+) -> None:
+    """EXP-01: Each explanation must belong to the correct student."""
+
+    factors_a = [
+        {
+            "feature_name": "Age at enrollment",
+            "feature_value": "20",
+            "contribution": 0.25,
+            "summary": "Associated with the Dropout estimate.",
+        }
+    ]
+
+    factors_b = [
+        {
+            "feature_name": "Admission grade",
+            "feature_value": "150",
+            "contribution": 0.35,
+            "summary": "Associated with the Graduate estimate.",
+        }
+    ]
+
+    prediction_a = save_test_prediction(factors_a)
+
+    with get_connection() as connection:
+        prediction_b = create_prediction(
+            connection,
+            student_id="STU002",
+            requested_by_user_id=1,
+            model_version_id="explanation-test-model",
+            predicted_outcome="Graduate",
+            probabilities={
+                "Dropout": 0.1,
+                "Enrolled": 0.2,
+                "Graduate": 0.7,
+            },
+            explanation_factors=factors_b,
+        )
+        connection.commit()
+
+    headers = login_headers(
+        api_client, "advisor@example.test", "advisor-pass"
+    )
+
+    response_a = api_client.get(
+        f"/predictions/{prediction_a}/explanation",
+        headers=headers,
+    )
+
+    response_b = api_client.get(
+        f"/predictions/{prediction_b}/explanation",
+        headers=headers,
+    )
+
+    assert response_a.status_code == 200
+    assert response_b.status_code == 200
+
+    data_a = response_a.json()
+    data_b = response_b.json()
+
+    assert data_a["student_id"] == "STU001"
+    assert data_b["student_id"] == "STU002"
+
+    assert data_a["prediction_id"] == prediction_a
+    assert data_b["prediction_id"] == prediction_b
+
+    assert data_a["explanation_factors"] == factors_a
+    assert data_b["explanation_factors"] == factors_b
+
+    assert data_a["explanation_factors"] != data_b["explanation_factors"]
